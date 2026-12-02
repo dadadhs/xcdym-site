@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>面读 · 从一张照片，读到往后每一年 | xcdym</title>
+<meta name="description" content="上传或现场拍一张正脸照，在浏览器本地读出你的三停五眼、气质与性格底色，再把往后十年、二十年一年一年写成一本可以修改的年历。照片不上传。">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎐</text></svg>">
+<link rel="stylesheet" href="face.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="logo" href="../">xcdym<span>.com</span></a>
+  <nav>
+    <a href="./" class="on">面读</a>
+    <a href="../life/">我们的一生</a>
+    <a href="../2048.html">2048</a>
+    <a href="../snake.html">贪吃蛇</a>
+  </nav>
+</header>
+
+<!-- ============ 1. 入口 ============ -->
+<section class="stage" id="stage-intro">
+  <div class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">READ A FACE · WRITE THE YEARS</p>
+      <h1 class="display">一张照片<br><em>读到你的相</em>，也读到往后每一年</h1>
+      <p class="lede">
+        打开摄像头或上传一张正脸照。浏览器在你自己的设备上量出三停五眼、气质与性格底色，
+        再把往后十年、二十年，一年一年写成一本可以修改的年历。
+      </p>
+      <div class="actions">
+        <button class="btn big" id="btn-upload">上传一张照片</button>
+        <button class="btn ghost big" id="btn-camera">现场拍一张</button>
+        <input type="file" id="file-input" accept="image/*" hidden>
+      </div>
+      <p class="micro">照片不会离开这台设备 · 不上传、不保存，关掉页面就没了</p>
+    </div>
+    <div class="hero-mark" aria-hidden="true">
+      <svg viewBox="0 0 320 400" fill="none" stroke="currentColor">
+        <ellipse cx="160" cy="200" rx="118" ry="152" stroke-width="1"/>
+        <ellipse cx="160" cy="200" rx="96" ry="130" stroke-width=".6" stroke-dasharray="2 6"/>
+        <path d="M42 168h236M42 252h236M160 48v304" stroke-width=".5" stroke-dasharray="1 7"/>
+        <circle cx="118" cy="186" r="4"/><circle cx="202" cy="186" r="4"/>
+        <path d="M160 196v34M140 262q20 12 40 0" stroke-width=".9"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="steps">
+    <div class="step"><b>01</b><h3>读相</h3><p>468 个面部关键点，量出三停、五眼、五官与气色。不做美丑评价。</p></div>
+    <div class="step"><b>02</b><h3>写性格</h3><p>把比例翻译成性格底色：表达、决断、亲和、专注、想象，五个维度。</p></div>
+    <div class="step"><b>03</b><h3>排年历</h3><p>按扎根、生长、共建、丰收、从容五个阶段，把每一年写满。</p></div>
+  </div>
+</section>
+
+<!-- ============ 2. 相机 ============ -->
+<section class="stage stage-dark" id="stage-camera" hidden>
+  <div class="cam-shell">
+    <div class="cam-frame">
+      <video id="cam-video" playsinline muted autoplay></video>
+      <div class="cam-guide"><span></span></div>
+      <p class="cam-hint">把脸放进框里 · 正对镜头 · 光线从正面来 · 露出额头和下巴</p>
+    </div>
+    <div class="cam-bar">
+      <button class="btn ghost" id="btn-cam-cancel">取消</button>
+      <button class="shutter" id="btn-shoot" aria-label="拍照"></button>
+      <button class="btn ghost" id="btn-cam-flip">切换</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. 确认 + 填写 ============ -->
+<section class="stage" id="stage-form" hidden>
+  <div class="form-grid">
+    <div class="photo-side">
+      <div class="photo-box" id="photo-box">
+        <img id="photo-preview" alt="待分析的照片">
+        <canvas id="overlay"></canvas>
+      </div>
+      <div class="photo-actions">
+        <button class="btn ghost small" id="btn-reupload">换一张</button>
+        <button class="btn ghost small" id="btn-recamera">重拍</button>
+      </div>
+      <p class="check-note" id="check-note">正在检查这张照片……</p>
+    </div>
+
+    <div class="form-side">
+      <p class="eyebrow">BEFORE READING</p>
+      <h2 class="h2">先说几件小事</h2>
+      <p class="muted small">这些只用来把年历写到你的年纪和愿望上，同样不会被上传。</p>
+
+      <div class="seg" id="seg-mode">
+        <button data-v="solo" class="on">我一个人</button>
+        <button data-v="couple">我们两个人</button>
+      </div>
+
+      <div class="field-row">
+        <label class="field"><span>称呼</span><input id="in-name1" type="text" maxlength="10" placeholder="你" inputmode="text"></label>
+        <label class="field couple-only" id="f-name2"><span>TA 的称呼</span><input id="in-name2" type="text" maxlength="10" placeholder="TA"></label>
+      </div>
+
+      <div class="field-row">
+        <label class="field"><span>出生年份</span><input id="in-birth1" type="number" min="1930" max="2018" placeholder="1995" inputmode="numeric"></label>
+        <label class="field couple-only" id="f-birth2"><span>TA 的出生年份</span><input id="in-birth2" type="number" min="1930" max="2018" placeholder="1996" inputmode="numeric"></label>
+      </div>
+
+      <div class="field-row">
+        <label class="field"><span>所在城市（选填）</span><input id="in-city" type="text" maxlength="12" placeholder="杭州"></label>
+        <label class="field"><span>性别</span>
+          <select id="in-gender">
+            <option value="">不说</option>
+            <option value="f">女</option>
+            <option value="m">男</option>
+          </select>
+        </label>
+      </div>
+
+      <p class="field-label">最想把哪几件事写进未来<span class="muted-thin">（选 1–4 个）</span></p>
+      <div class="chips" id="chips-dreams">
+        <button data-v="home" class="on">一个安稳的家</button>
+        <button data-v="travel">每年去个远方</button>
+        <button data-v="career" class="on">事业上能立住</button>
+        <button data-v="family">照看好家人</button>
+        <button data-v="create">留下自己的作品</button>
+        <button data-v="freedom">有说不的底气</button>
+        <button data-v="health">身体好、睡得着</button>
+        <button data-v="company">有个一直在的人</button>
+        <button data-v="children">要不要孩子</button>
+      </div>
+
+      <p class="field-label">往后写多少年</p>
+      <div class="seg" id="seg-horizon">
+        <button data-v="10" class="on">10 年</button>
+        <button data-v="20">20 年</button>
+        <button data-v="30">30 年</button>
+      </div>
+
+      <button class="btn big wide" id="btn-go">开始读相，写年历</button>
+      <p class="micro">面相解读属于传统文化娱乐，不构成命运判断、医疗或投资建议。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. 加载 ============ -->
+<section class="stage stage-dark" id="stage-loading" hidden>
+  <div class="loading-box">
+    <p class="eyebrow">READING</p>
+    <h2 class="display small-display" id="load-title">正在读这张脸</h2>
+    <ul class="load-steps" id="load-steps"></ul>
+    <div class="load-bar"><i id="load-bar-fill"></i></div>
+    <p class="micro" id="load-note">第一次使用需要下载约 13MB 的识别引擎，之后会存进浏览器缓存。</p>
+  </div>
+</section>
+
+<!-- ============ 5. 结果 ============ -->
+<section class="stage" id="stage-report" hidden>
+  <div class="sheet">
+  <div class="sheet-in">
+
+    <!-- 头 -->
+    <header class="r-head">
+      <p class="eyebrow">A READING OF YOU</p>
+      <h1 class="r-title" id="r-title">—</h1>
+      <p class="r-sub" id="r-sub"></p>
+      <p class="r-meta" id="r-meta"></p>
+    </header>
+
+    <div class="r-score">
+      <div class="ring">
+        <svg viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" class="ring-bg"/>
+          <circle cx="60" cy="60" r="52" class="ring-fg" id="ring-fg"/>
+        </svg>
+        <b id="r-score-num">0</b>
+      </div>
+      <div class="r-score-side">
+        <p class="r-score-label" id="r-score-label">自洽指数</p>
+        <div class="tags" id="r-tags"></div>
+      </div>
+      <img class="r-thumb" id="r-thumb" alt="分析所用的照片">
+    </div>
+
+    <p class="r-overview" id="r-overview"></p>
+
+    <!-- 面部图谱 -->
+    <section class="r-sec">
+      <div class="sec-head"><span class="idx">01</span><h2 class="serif">面部图谱</h2><span class="sec-en">THE GEOMETRY</span></div>
+      <div class="shape-line">
+        <div class="shape-main">
+          <p class="shape-name" id="shape-name">—</p>
+          <p class="shape-desc" id="shape-desc"></p>
+        </div>
+        <div class="shape-tags" id="shape-tags"></div>
+      </div>
+
+      <div class="shape-b" id="shape-b" hidden></div>
+
+      <div class="stops">
+        <p class="stop-title">三停比例<span>上停主早年与思虑，中停主自我与事业，下停主晚境与根基</span></p>
+        <div class="stop-bars" id="stop-bars"></div>
+      </div>
+
+      <div class="features" id="features"></div>
+
+      <p class="aura" id="aura"></p>
+    </section>
+
+    <!-- 性格 -->
+    <section class="r-sec">
+      <div class="sec-head"><span class="idx">02</span><h2 class="serif">性格底色</h2><span class="sec-en">THE TEMPER</span></div>
+      <div class="persona">
+        <p class="persona-title" id="persona-title">—</p>
+        <p class="persona-line" id="persona-line"></p>
+        <div class="bars" id="persona-bars"></div>
+        <div class="persona-grid">
+          <div><h4>长处</h4><p id="persona-strength"></p></div>
+          <div><h4>盲点</h4><p id="persona-blind"></p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 十二宫 -->
+    <section class="r-sec">
+      <div class="sec-head"><span class="idx">03</span><h2 class="serif">宫位细读</h2><span class="sec-en">THE PALACES</span></div>
+      <div class="palaces" id="palaces"></div>
+      <p class="sec-note">宫位用的是相学里最常被提到的六个位置，读的是比例带来的气质倾向，不是吉凶。</p>
+    </section>
+
+    <!-- 关系 -->
+    <section class="r-sec">
+      <div class="sec-head"><span class="idx">04</span><h2 class="serif" id="rel-title">关系里的你</h2><span class="sec-en">IN RELATION</span></div>
+      <p class="rel-text" id="rel-chem"></p>
+      <p class="rel-text dim" id="rel-fric"></p>
+      <ul class="rel-advice" id="rel-advice"></ul>
+    </section>
+
+    <!-- 年历 -->
+    <section class="r-sec" id="sec-years">
+      <div class="sec-head"><span class="idx">05</span><h2 class="serif">往后每年</h2><span class="sec-en">THE YEARS AHEAD</span></div>
+      <p class="years-lede" id="years-lede"></p>
+      <div class="year-tools">
+        <div class="phase-tabs" id="phase-tabs"></div>
+        <button class="link-btn" id="btn-expand-all">全部展开</button>
+      </div>
+      <div id="years"></div>
+    </section>
+
+    <!-- 原则 -->
+    <section class="r-sec">
+      <div class="sec-head"><span class="idx">06</span><h2 class="serif">带走这五句话</h2><span class="sec-en">FIVE PRINCIPLES</span></div>
+      <ol class="principles" id="principles"></ol>
+    </section>
+
+    <div class="r-foot">
+      <div class="r-foot-btns">
+        <button class="btn" id="btn-poster">保存一张长图</button>
+        <button class="btn ghost" id="btn-again">换张照片再读一次</button>
+      </div>
+      <p class="disclaimer" id="r-disclaimer"></p>
+      <p class="micro">xcdym.com · 面读</p>
+    </div>
+
+  </div>
+  </div>
+</section>
+
+<footer class="foot">© 2026 xcdym.com</footer>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>window.module = { exports: {} };</script>
+<script src="js/engine.js"></script>
+<script>window.LifeEngine = window.module.exports;</script>
+<script src="face.js"></script>
+</body>
+</html>

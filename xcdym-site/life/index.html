@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>我们的一生 · 从一张照片，读到往后的每一年</title>
+<meta name="description" content="上传一张照片，填几个选择，在浏览器本地生成一份属于你们的气质侧写与 10 / 20 / 30 年年历。无需登录，照片不上传。">
+<meta name="theme-color" content="#14110f">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='9' fill='%23b94a32'/%3E%3Ctext x='32' y='46' font-size='38' text-anchor='middle' fill='%23f5efe4' font-family='serif'%3E生%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="life.css">
+</head>
+<body data-screen="create">
+<div class="app">
+
+<!-- ══════════════════════════════════════════════════════════════
+     01 · 写下资料
+     ══════════════════════════════════════════════════════════════ -->
+<section class="screen screen-create is-active" id="screenCreate" data-screen="create">
+  <header class="create-top">
+    <a class="back" href="../">← xcdym.com</a>
+    <span class="topline-mid"><i></i>LIFE ARCHIVE</span>
+    <span class="topline-index">01 / 03</span>
+  </header>
+
+  <main class="create-main">
+    <div class="create-intro">
+      <p class="eyebrow"><span class="rule"></span>FROM ONE PHOTO, A LIFETIME</p>
+      <h1 class="create-title display">先让我们<br>认识<span class="accent">你们</span></h1>
+      <p class="lede">一张照片，几个选择。剩下的，交给时间。</p>
+      <p class="privacy-inline">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.2" y="7" width="9.6" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M5.6 7V5.4a2.4 2.4 0 0 1 4.8 0V7" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>
+        照片只留在这台设备上，不上传、不保存
+      </p>
+      <span class="seal" aria-hidden="true">一生</span>
+    </div>
+
+    <form id="createForm" novalidate autocomplete="off">
+      <!-- 01 照片 -->
+      <section class="fsec">
+        <div class="sechead">
+          <span class="secnum">01</span>
+          <h2 class="sectitle display">一张照片</h2>
+          <span class="secline"></span>
+          <span class="secen">PHOTO</span>
+        </div>
+
+        <div class="photo" id="photoBox">
+          <input class="sr-only" type="file" id="photoInput" accept="image/*" aria-label="选择照片">
+          <div class="photo-empty" id="photoEmpty" role="button" tabindex="0" aria-label="选择一张照片">
+            <span class="corner tl"></span><span class="corner tr"></span>
+            <span class="corner bl"></span><span class="corner br"></span>
+            <span class="photo-index">PORTRAIT / 01</span>
+            <svg class="camera" viewBox="0 0 48 40" fill="none" aria-hidden="true">
+              <path d="M4 12.5h8l3.2-5h17.6l3.2 5H44v23H4z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+              <circle cx="24" cy="23" r="7.2" stroke="currentColor" stroke-width="1.3"/>
+              <circle cx="24" cy="23" r="3" stroke="currentColor" stroke-width="1.1"/>
+              <path d="M37.5 16h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+            <p class="photo-title">选一张照片，或把照片拖进来</p>
+            <p class="photo-sub">JPG / PNG / WebP · 建议两个人都入镜 · 6MB 以内</p>
+            <span class="photo-pill">选择照片 <b>＋</b></span>
+          </div>
+
+          <div class="photo-filled" id="photoFilled" hidden>
+            <img class="photo-img" id="photoImg" alt="已选择的照片">
+            <span class="photo-veil"></span>
+            <div class="photo-top">
+              <span class="photo-badge">READY</span>
+              <div class="photo-actions">
+                <button type="button" class="photo-action" data-pick>更换</button>
+                <button type="button" class="photo-action" id="photoRemove">移除</button>
+              </div>
+            </div>
+            <div class="photo-bottom"><span id="photoDims">—</span><span id="photoSize">—</span></div>
+          </div>
+        </div>
+
+        <p class="caption"><span class="mark">✦</span><span>本地模式不会读取照片内容；它会用照片指纹作为随机种子，完整写完每一年。</span></p>
+
+        <div class="engine-card">
+          <span class="engine-dot" aria-hidden="true"></span>
+          <div>
+            <p class="engine-title">本地灵感引擎已就绪</p>
+            <p class="engine-desc">完整生成每一年。生成过程不联网，关闭页面即释放所有内容。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 关于 -->
+      <section class="fsec">
+        <div class="sechead">
+          <span class="secnum">02</span>
+          <h2 class="sectitle display">关于你们</h2>
+          <span class="secline"></span>
+          <span class="secen">ABOUT</span>
+        </div>
+
+        <div class="mode" id="modeSwitch" role="group" aria-label="生成模式">
+          <button type="button" data-mode="couple" class="is-on" aria-pressed="true"><span>两个人</span><small>WE TWO</small></button>
+          <button type="button" data-mode="solo" aria-pressed="false"><span>我自己</span><small>JUST ME</small></button>
+        </div>
+
+        <div class="names">
+          <label class="field">
+            <span class="flabel" id="nameALabel">你</span>
+            <input class="input-line" id="nameA" maxlength="10" placeholder="写下名字（可不填）">
+          </label>
+          <span class="amp couple-only" aria-hidden="true">&amp;</span>
+          <label class="field couple-only">
+            <span class="flabel">TA</span>
+            <input class="input-line" id="nameB" maxlength="10" placeholder="写下名字（可不填）">
+          </label>
+        </div>
+        <p class="hint" id="nameHint">不填也没关系，我们会用「你」和「TA」称呼你们。</p>
+
+        <label class="row">
+          <span class="row-label">所在城市</span>
+          <input class="row-input" id="city" maxlength="12" placeholder="可不填，例如杭州">
+        </label>
+
+        <label class="row couple-only" id="togetherRow">
+          <span class="row-label">在一起的年份</span>
+          <span class="select-wrap">
+            <select id="togetherSince" aria-label="在一起的年份"></select>
+            <span class="chev">⌄</span>
+          </span>
+        </label>
+
+        <button type="button" class="disclosure" id="agesToggle" aria-expanded="false" aria-controls="agesPanel">
+          <span id="agesToggleLabel">补充出生年份（可选）</span>
+          <span class="dis-plus" id="agesPlus">＋</span>
+        </button>
+        <div class="ages" id="agesPanel" hidden>
+          <p class="hint">填了年龄，年历里会标注每一年你们多大。不填也不影响生成。</p>
+          <div class="ages-grid">
+            <label class="age"><span id="birthALabel">你的出生年</span><select id="birthA" aria-label="你的出生年"></select></label>
+            <label class="age couple-only" id="birthBField"><span>TA 的出生年</span><select id="birthB" aria-label="TA 的出生年"></select></label>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 愿望 -->
+      <section class="fsec">
+        <div class="sechead">
+          <span class="secnum">03</span>
+          <h2 class="sectitle display">想过的生活</h2>
+          <span class="secline"></span>
+          <span class="secen">WISHES</span>
+        </div>
+        <div class="dream-head">
+          <p class="hint">选 1—4 个。它们会成为年历里的暗线，而不是标准答案。</p>
+          <span class="dream-count" id="dreamCount">已选 2 / 4</span>
+        </div>
+        <div class="dreams" id="dreams" role="group" aria-label="想过的生活"></div>
+      </section>
+
+      <!-- 04 年数 -->
+      <section class="fsec">
+        <div class="sechead">
+          <span class="secnum">04</span>
+          <h2 class="sectitle display">写多少年</h2>
+          <span class="secline"></span>
+          <span class="secen">HORIZON</span>
+        </div>
+        <div class="horizons" id="horizons" role="group" aria-label="写多少年">
+          <button type="button" class="horizon is-on" data-horizon="10" aria-pressed="true"><b>10</b><span><em>十年</em><small>TEN</small></span><i></i></button>
+          <button type="button" class="horizon" data-horizon="20" aria-pressed="false"><b>20</b><span><em>二十年</em><small>TWENTY</small></span><i></i></button>
+          <button type="button" class="horizon" data-horizon="30" aria-pressed="false"><b>30</b><span><em>三十年</em><small>THIRTY</small></span><i></i></button>
+        </div>
+        <p class="horizon-note"><span>从 <b id="startYear">2026</b> 写到 <b id="endYear">2035</b></span><span class="dot-sep"></span><span>每一年单独成页</span></p>
+      </section>
+
+      <div class="fineprint">
+        <span class="mark">✦</span>
+        <p>这不是预言，是一份可以修改的草案。每一年，都可以重新商量。面相与性格解读仅作文化娱乐，不构成命运判断。</p>
+      </div>
+
+      <div class="actionbar">
+        <div class="ab-meta">
+          <span id="ctaMeta">约 3 秒 · 全部本地完成</span>
+          <span class="ab-engine">LOCAL ENGINE</span>
+        </div>
+        <button class="btn-ink" type="submit" id="startBtn">
+          <span id="startLabel">先选择一张照片</span>
+          <span class="arrow" aria-hidden="true">↗</span>
+        </button>
+      </div>
+    </form>
+  </main>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     02 · 生成
+     ══════════════════════════════════════════════════════════════ -->
+<section class="screen screen-writing" id="screenWriting" data-screen="writing" hidden>
+  <header class="writing-top">
+    <button type="button" class="back light" id="cancelWrite">← 返回修改</button>
+    <span class="caps">WRITING · <span id="writeRange">2026 — 2045</span></span>
+    <span class="writing-clock" id="writeClock">00:00</span>
+  </header>
+
+  <main class="writing-main">
+    <div class="arch-stage">
+      <div class="orbit" aria-hidden="true">
+        <span class="ring r1"></span>
+        <span class="ring r2"></span>
+        <span class="ring r3"></span>
+        <span class="orbit-dot od1"></span>
+        <span class="orbit-dot od2"></span>
+        <span class="orbit-dot od3"></span>
+        <span class="orbit-core"></span>
+      </div>
+      <div class="arch">
+        <div class="arch-photo" id="writeArch"></div>
+        <span class="arch-shade"></span>
+        <span class="arch-label" id="writeArchLabel">TWO OF US</span>
+      </div>
+    </div>
+
+    <p class="caps gold writing-caps">WRITING YOUR LIFE</p>
+    <h1 class="writing-title display">正在写下<br><span id="writeTitle">我们的一生</span></h1>
+    <p class="writing-names"><span id="writeNames">—</span><span class="dot-sep"></span><span id="writeRange2">—</span></p>
+
+    <div class="progress-card">
+      <div class="progress-top">
+        <span>已推演 <b id="yearsDone">0</b> / <span id="yearsTotal">20</span> 个年份</span>
+        <span class="pct"><span id="pct">0</span><i>%</i></span>
+      </div>
+      <div class="bar"><span id="barFill"></span><i id="barDot"></i></div>
+      <div class="steps" id="steps">
+        <span class="step is-done" data-step="0"><i>✓</i>收好照片</span>
+        <span class="step" data-step="1"><i>✓</i>写下性格</span>
+        <span class="step" data-step="2"><i>✓</i>推演年历</span>
+        <span class="step" data-step="3"><i>✓</i>合上剧本</span>
+      </div>
+      <p class="progress-note">不联网 · 照片不离开这台设备</p>
+    </div>
+  </main>
+
+  <footer class="writing-foot">
+    <p class="quote" id="writeQuote">“好的生活，不是被预测出来的，是一起商量出来的。”</p>
+    <p class="lock">✦ 照片只在内存中经过 · 关闭页面即释放</p>
+  </footer>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     03 · 相读 + 年历
+     ══════════════════════════════════════════════════════════════ -->
+<section class="screen screen-reading" id="screenReading" data-screen="reading" hidden>
+  <header class="result-hero" id="resultHero">
+    <div class="rh-bg" id="heroPhoto"></div>
+    <span class="rh-shade"></span>
+    <span class="rh-grain"></span>
+    <div class="rh-content">
+      <div class="rh-top">
+        <a class="back light" href="../">← xcdym.com</a>
+        <span class="caps rh-caps">A READING OF US</span>
+        <span class="rh-date" id="resultDate">—</span>
+      </div>
+      <div class="rh-copy">
+        <p class="eyebrow light"><span class="rule"></span><span id="resultEyebrow">TWO PEOPLE, ONE LIFE</span></p>
+        <h1 class="rh-title display" id="resultTitle" tabindex="-1">—</h1>
+        <p class="rh-sub" id="resultSub"></p>
+        <p class="rh-names"><span id="resultNames"></span><span class="rh-dot">·</span><span id="resultRange"></span></p>
+      </div>
+      <div class="rh-bottom">
+        <div class="score" id="scoreRing"><div class="score-in"><b id="scoreNum">—</b><span id="scoreLabel">默契指数</span></div></div>
+        <div class="rh-tags" id="resultTags"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="result-main">
+    <div class="result-meta">
+      <span class="meta-chip"><i></i>本地生成 · 照片未上传</span>
+      <button type="button" class="text-btn" id="rewriteBtn">修改资料 ↗</button>
+    </div>
+    <p class="score-note" id="scoreNote">「默契指数」是趣味表达，不是心理测评，也不是对关系的评分。</p>
+
+    <blockquote class="overview">
+      <span class="quote-mark" aria-hidden="true">“</span>
+      <p id="overviewText"></p>
+      <cite id="overviewCite">— 一段关于你们的气质侧写</cite>
+    </blockquote>
+
+    <section class="rsec">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <h2 class="section-title display">相 · 读</h2>
+        <span class="section-line"></span>
+        <span class="section-en">PORTRAITS</span>
+      </div>
+      <p class="section-lead">照片侧写 · 本地模式不读取照片像素，以下文字由资料与照片指纹生成。</p>
+      <div id="peopleList"></div>
+      <p class="footnote">这些只是文字留下的第一印象，不是对你们的定义。真正的关系，比任何文字都复杂。</p>
+    </section>
+
+    <section class="rsec">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <h2 class="section-title display" id="relationSectionTitle">我们之间</h2>
+        <span class="section-line"></span>
+        <span class="section-en">BETWEEN</span>
+      </div>
+      <div class="relation" id="relationCard"></div>
+    </section>
+
+    <section class="rsec">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <h2 class="section-title display">往后余生</h2>
+        <span class="section-line"></span>
+        <span class="section-en">THE PLAN</span>
+      </div>
+      <div class="thesis">
+        <p class="caps">THE THESIS</p>
+        <p id="thesisText"></p>
+      </div>
+      <ol class="principles" id="principles"></ol>
+      <div class="phase-strip" id="phaseStrip" aria-label="人生阶段"></div>
+    </section>
+
+    <section class="rsec timeline" id="timelineSection">
+      <div class="timeline-head">
+        <div>
+          <p class="caps">THE YEARS AHEAD</p>
+          <h2 class="display">一年一年，写给你们</h2>
+        </div>
+        <p class="timeline-count"><b id="totalYears">20</b>年</p>
+      </div>
+      <p class="timeline-note" id="timelineNote">点开任意一年，读那一页的完整生活。年历里的「天气」只是比喻，不是天气预报。</p>
+      <div id="timeline"></div>
+
+      <div class="timeline-foot">
+        <span class="mark" aria-hidden="true">✦</span>
+        <h3 class="display">最后一页不是结局</h3>
+        <p>真正的生活不会按年份整齐地发生。但每一年有一个想去的方向，已经足够让日子变得清楚。</p>
+      </div>
+    </section>
+
+    <footer class="result-foot">
+      <p id="disclaimer"></p>
+      <div class="foot-links">
+        <button type="button" id="rewrite2">重新写一份</button>
+        <span class="dot-sep"></span>
+        <a href="../">回到 xcdym.com</a>
+      </div>
+      <p class="privacy">所有内容均由浏览器本地生成 · 照片不会离开这台设备</p>
+    </footer>
+  </main>
+</section>
+
+<div class="result-dock" id="resultDock">
+  <div><span id="dockRange">—</span><small>共 <span id="dockTotal">20</span> 年 · 可逐页阅读</small></div>
+  <button class="btn-ink dock-btn" type="button" id="dockBtn"><span id="dockLabel">翻开年历</span><span class="arrow" aria-hidden="true">↗</span></button>
+</div>
+
+</div><!-- /app -->
+
+<dialog class="year-dialog" id="yearDialog" aria-label="年度详情">
+  <button type="button" class="year-close" id="yearClose" aria-label="关闭年度详情">×</button>
+  <div class="year-sheet" id="yearSheet"></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="engine.js"></script>
+<script src="life.js"></script>
+</body>
+</html>

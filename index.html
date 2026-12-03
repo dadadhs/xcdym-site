@@ -5,66 +5,143 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>xcdym · 面读、年历与小游戏</title>
 <meta name="description" content="上传或现场拍一张照片，浏览器本地读出你的三停五眼与气质，再把往后十年、二十年一年一年写成一本年历。还有一个双人年历和两个小游戏。纯前端，照片不上传。">
-<meta name="theme-color" content="#0b0d12">
+<meta name="theme-color" content="#f6f7f8">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎐</text></svg>">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="light">
 <header class="top">
   <a class="logo" href="./">xcdym<span>.com</span></a>
-  <nav>
-    <a href="face/">面读</a>
-    <a href="life/">我们的一生</a>
-    <a href="2048.html">2048</a>
-    <a href="snake.html">贪吃蛇</a>
-  </nav>
 </header>
 
 <main class="home">
-  <h1>从一张脸，读到往后每一年</h1>
-  <p class="sub">浏览器本地读相、排年历，再随手玩两局。不用注册，照片不上传。</p>
 
-  <a class="banner" href="face/">
-    <div class="banner-copy">
-      <span class="banner-kicker">READ A FACE · WRITE THE YEARS</span>
-      <h2>面读</h2>
-      <p>上传一张照片，或者现场拍一张。468 个面部关键点在你自己的设备上量出三停五眼、气质与性格底色，再把往后 10 / 20 / 30 年一年一年写下来，每一年都能改。</p>
-      <span class="banner-go">开始面读 →</span>
-      <div class="chips">
-        <span>468 个关键点</span>
-        <span>本地计算 · 照片不上传</span>
-        <span>10 / 20 / 30 年</span>
-      </div>
-    </div>
-    <span class="banner-seal" aria-hidden="true">面读</span>
-  </a>
-
-  <p class="shelf-label">也可以只排年历</p>
-
-  <a class="row-card" href="life/">
-    <div>
-      <h2>我们的一生</h2>
-      <p>不读脸，只按资料与照片指纹推演。适合两个人一起写：填几个选择，交给时间。</p>
-    </div>
-    <span class="arrow">进入 →</span>
-  </a>
-
-  <p class="shelf-label">小游戏</p>
-
-  <div class="cards">
-    <a class="card" href="2048.html">
-      <div class="icon">2048</div>
-      <h2>2048</h2>
-      <p>方向键或手指滑动，把相同数字合并，一路推到 2048。</p>
-      <span class="go">开始玩 →</span>
-    </a>
-    <a class="card" href="snake.html">
-      <div class="icon">🐍</div>
-      <h2>贪吃蛇</h2>
-      <p>吃果子变长，别撞墙，也别咬到自己的尾巴。</p>
-      <span class="go">开始玩 →</span>
-    </a>
+  <div class="hero">
+    <h1>XC科技</h1>
   </div>
+
+  <section class="sec">
+    <h2 class="sec-title">游戏</h2>
+    <div class="sec-cards">
+
+      <article class="entry">
+        <a class="entry-thumb" href="2048.html" aria-label="进入 2048">
+          <svg viewBox="0 0 100 72" fill="none" aria-hidden="true">
+            <g stroke="#c9d2dd" stroke-width="1.3">
+              <rect x="26" y="11" width="12" height="12" rx="2.5"/>
+              <rect x="41" y="11" width="12" height="12" rx="2.5"/>
+              <rect x="56" y="11" width="12" height="12" rx="2.5"/>
+              <rect x="26" y="26" width="12" height="12" rx="2.5"/>
+              <rect x="56" y="26" width="12" height="12" rx="2.5"/>
+              <rect x="41" y="41" width="12" height="12" rx="2.5"/>
+              <rect x="26" y="56" width="12" height="12" rx="2.5"/>
+              <rect x="56" y="56" width="12" height="12" rx="2.5"/>
+            </g>
+            <rect x="41" y="26" width="12" height="12" rx="2.5" fill="#2f6fd0"/>
+            <rect x="56" y="41" width="12" height="12" rx="2.5" fill="#7fa7e0"/>
+            <rect x="41" y="56" width="12" height="12" rx="2.5" fill="#c3d6ef"/>
+          </svg>
+        </a>
+        <div class="entry-body">
+          <h3><a href="2048.html">2048</a></h3>
+          <p class="meta">方向键 / 触屏 · 最高分本地记录</p>
+          <p class="desc">把相同数字合并，一路推到 2048。手机电脑都能玩。</p>
+          <div class="entry-actions">
+            <a class="b1" href="2048.html">开始玩</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="entry">
+        <a class="entry-thumb" href="snake.html" aria-label="进入贪吃蛇">
+          <svg viewBox="0 0 100 72" fill="none" aria-hidden="true">
+            <path d="M24 54h14V34h18v20h16" stroke="#3f9f6b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="79" cy="24" r="5" fill="#e0673f"/>
+            <circle cx="38" cy="34" r="1.8" fill="#ffffff"/>
+          </svg>
+        </a>
+        <div class="entry-body">
+          <h3><a href="snake.html">贪吃蛇</a></h3>
+          <p class="meta">方向键 / 触屏 · 最高分本地记录</p>
+          <p class="desc">吃果子变长，别撞墙，也别咬到自己的尾巴。</p>
+          <div class="entry-actions">
+            <a class="b1" href="snake.html">开始玩</a>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2 class="sec-title">小程序功能</h2>
+    <div class="sec-cards">
+
+      <article class="entry warm">
+        <a class="entry-thumb" href="face/" aria-label="进入面读">
+          <svg viewBox="0 0 100 72" fill="none" aria-hidden="true">
+            <ellipse cx="50" cy="36" rx="17" ry="23" stroke="#c2693f" stroke-width="1.7"/>
+            <path d="M33 27h34M33 36h34M33 45h34" stroke="#c2693f" stroke-width="1.1" stroke-dasharray="3 3" opacity=".4"/>
+            <circle cx="43" cy="32" r="2" fill="#c2693f"/>
+            <circle cx="57" cy="32" r="2" fill="#c2693f"/>
+            <path d="M45 45q5 4 10 0" stroke="#c2693f" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </a>
+        <div class="entry-body">
+          <h3><a href="face/">面读</a></h3>
+          <p class="meta">本地计算 · 照片不上传 · 10 / 20 / 30 年</p>
+          <p class="desc">上传或现场拍一张，468 个关键点在本地量出三停五眼与气质，再把往后每一年一年写下来。</p>
+          <div class="entry-actions">
+            <a class="b1" href="face/">开始面读</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="entry">
+        <a class="entry-thumb" href="life/" aria-label="进入我们的一生">
+          <svg viewBox="0 0 100 72" fill="none" aria-hidden="true">
+            <path d="M14 50h72" stroke="#c9d2dd" stroke-width="1.4"/>
+            <path d="M28 50V34M50 50V24M72 50V30" stroke="#aab6c4" stroke-width="1.5"/>
+            <circle cx="28" cy="34" r="3" fill="#2f6fd0"/>
+            <circle cx="50" cy="24" r="3" fill="#2f6fd0"/>
+            <circle cx="72" cy="30" r="3" fill="#7fa7e0"/>
+            <circle cx="28" cy="50" r="2.2" fill="#c9d2dd"/>
+            <circle cx="50" cy="50" r="2.2" fill="#c9d2dd"/>
+            <circle cx="72" cy="50" r="2.2" fill="#c9d2dd"/>
+          </svg>
+        </a>
+        <div class="entry-body">
+          <h3><a href="life/">我们的一生</a></h3>
+          <p class="meta">资料推演 · 双人模式 · 年历长图</p>
+          <p class="desc">不读脸，只按资料与照片指纹推演。填几个选择，交给时间；也支持两个人一起写。</p>
+          <div class="entry-actions">
+            <a class="b1" href="life/">进入</a>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="notice">
+    <div class="notice-icon">
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <rect x="6" y="12" width="52" height="34" rx="4" stroke="#e0673f" stroke-width="2.6"/>
+        <path d="M22 55h20M32 46v9" stroke="#e0673f" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M18 30l5 5 10-11" stroke="#e0673f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="notice-text">
+      <p>打开就能用，不需要注册，也没有账号要维护。</p>
+      <p>面读的所有计算都在你的浏览器里完成，照片不会离开这台设备——服务器上没有存任何一张图。</p>
+      <p>有问题、想提需求，或者只是聊聊，写信到 <a href="mailto:hi@xcdym.com">hi@xcdym.com</a>。</p>
+    </div>
+  </section>
+
+  <div class="notice-cta">
+    <a class="cta" href="mailto:hi@xcdym.com">写信给我们 →</a>
+  </div>
+
 </main>
 
 <footer class="foot">© 2026 xcdym.com · 所有内容由浏览器本地生成，仅供娱乐</footer>

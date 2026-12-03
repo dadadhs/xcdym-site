@@ -1,4 +1,5 @@
 # Cloudflare Pages 专用；GitHub Pages 会忽略本文件
+# 注意：每条规则必须以 / 开头的绝对路径书写，否则会被解析器并入上一条规则的区块
 /face/vendor/*
   Cache-Control: public, max-age=31536000, immutable
   Access-Control-Allow-Origin: *
@@ -11,5 +12,5 @@
   Cache-Control: public, max-age=300
 /style.css
   Cache-Control: public, max-age=300
-*.wasm
+/face/vendor/wasm/*.wasm
   Content-Type: application/wasm

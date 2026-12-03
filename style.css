@@ -237,3 +237,5 @@ canvas{width:min(86vw,420px);height:min(86vw,420px);border-radius:10px;display:b
   .banner-seal{width:34px;height:48px;font-size:13px;letter-spacing:.1em;opacity:.8}
   .chips span{font-size:10.5px;padding:3px 9px}
 }
+
+/* 2026-12-03 内容变更：强制刷新 CDN 缓存与 ETag，修复本文件曾被下发为 application/wasm 的问题 */

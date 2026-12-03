@@ -384,6 +384,44 @@ body.is-couple .couple-only{display:flex!important}
 .y-actions li{font-size:13px;color:var(--ink-2);padding-left:20px;position:relative;line-height:1.7}
 .y-actions li::before{content:"";position:absolute;left:0;top:8px;width:8px;height:8px;border:1px solid var(--gold);border-radius:2px}
 
+/* 年历：每年具体的事 + 一张图 */
+.y-script{display:grid;grid-template-columns:320px 1fr;gap:22px;margin:0 0 20px;align-items:start}
+.y-pic{
+  display:block;width:100%!important;height:auto!important;max-width:320px;
+  border-radius:10px;cursor:zoom-in;background:#141210;
+  box-shadow:0 10px 26px rgba(23,19,15,.20);
+}
+.y-events{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:11px}
+.y-events li{
+  display:grid;grid-template-columns:66px auto 1fr;gap:9px;align-items:baseline;
+  font-size:13.5px;line-height:1.8;color:var(--ink-2);
+}
+.y-events .m{font-size:11.5px;color:var(--ink-faint);font-variant-numeric:tabular-nums;white-space:nowrap}
+.y-events .tag{
+  font-size:11px;padding:1px 7px;border-radius:999px;white-space:nowrap;
+  border:1px solid var(--rule);color:var(--ink-faint);
+}
+.y-events li[data-t="up"] .tag{border-color:rgba(168,129,74,.55);color:var(--gold)}
+.y-events li[data-t="down"] .tag{border-color:rgba(109,99,85,.45);color:var(--ink-soft);background:rgba(23,19,15,.04)}
+.y-events li[data-t="up"] .tx{color:var(--ink)}
+
+.pic-layer{
+  position:fixed;inset:0;z-index:90;display:none;
+  align-items:center;justify-content:center;padding:24px;
+  background:rgba(8,7,6,.86);backdrop-filter:blur(6px);cursor:zoom-out;
+}
+.pic-layer.show{display:flex;animation:fadeUp .2s ease}
+.pic-layer .pic-big{
+  max-width:min(900px,96vw);max-height:88vh;width:auto;height:auto;
+  border-radius:12px;box-shadow:0 24px 70px rgba(0,0,0,.6);
+}
+
+@media (max-width:760px){
+  .y-script{grid-template-columns:1fr;gap:16px}
+  .y-pic{max-width:100%}
+  .y-events li{grid-template-columns:62px auto 1fr;gap:7px;font-size:13px}
+}
+
 .principles{list-style:none;padding:0;margin:0;counter-reset:p;display:flex;flex-direction:column;gap:0}
 .principles li{
   counter-increment:p;font-size:14.5px;line-height:1.9;color:var(--ink-2);

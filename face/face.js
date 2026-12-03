@@ -791,7 +791,7 @@
     '定位面部关键点',
     '量三停、五眼、五官',
     '写性格底色',
-    '编排往后每一年'
+    '编排往后每一年，并画出那一年的样子'
   ];
 
   function setLoadStep(i, doneAll) {
@@ -859,6 +859,23 @@
       var res = E.generate(form, { seed: seed, engine: 'face' });
       res.reading = E.mergeReading(res, reading, form);
       if (form.mode === 'solo') res.years.forEach(soloizeYear);
+
+      // 每年写具体的事（纯本地，依据年龄/梦想/城市）
+      if (window.FaceScript) {
+        try { window.FaceScript.decorate(res); } catch (e) { console.warn('[face] 年历剧本生成失败：', e); }
+      }
+
+      // 每年一张配图：本地抠图，照片不出这台设备
+      state.portrait = null;
+      if (window.FacePortrait && state.workCanvas && state.faces[0]) {
+        try {
+          // 加了超时兜底：抠图卡住就退回直接裁切，不让报告卡在加载页
+          state.portrait = await Promise.race([
+            window.FacePortrait.prepare(state.workCanvas, state.faces[0].box),
+            new Promise(function (r) { setTimeout(function () { r(null); }, 6000); })
+          ]);
+        } catch (e) { console.warn('[face] 配图准备失败：', e); }
+      }
 
       await wait(340);
       setLoadStep(0, true);
@@ -1031,7 +1048,7 @@
     var lede = form.mode === 'couple'
       ? '这不是一条必须走完的路。你可以把它当成一张地图，而不是判决书。哪一年不对，划掉改写就好。'
       : '这不是一条必须走完的路。你可以把它当成一张地图，而不是判决书。哪一年不对，划掉改写就好。';
-    $('#years-lede').textContent = lede + ' 年历里的「气候」只是比喻，不是天气预报。';
+    $('#years-lede').textContent = lede + ' 每一年的事，是按你的年龄和勾选的梦想排出来的，不是从脸上算的；每年的配图在你本机合成，照片没有离开这台设备。';
     renderYears(res);
 
     /* 06 原则 */
@@ -1063,6 +1080,7 @@
         ys.map(function (y) { return yearRow(y); }).join('') + '</div>';
     });
     host.innerHTML = html;
+    paintYearPics(host, years);
     tabs.innerHTML = phases.map(function (ph, i) {
       return '<button data-i="' + i + '">' + ph.name + '</button>';
     }).join('');
@@ -1083,6 +1101,61 @@
       var el = host.querySelector('[data-phase="' + b.dataset.i + '"]');
       if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 70, behavior: 'smooth' });
     });
+
+    host.addEventListener('click', function (e) {
+      var pic = e.target.closest('.y-pic');
+      if (!pic) return;
+      e.preventDefault();
+      var y = years[parseInt(pic.dataset.i, 10) - 1];
+      if (y) openPic(y);
+    });
+  }
+
+  /* 每年一张图：全部本地绘制 */
+  function paintYearPics(host, years) {
+    if (!window.FacePortrait) return;
+    $$('.y-pic', host).forEach(function (cv) {
+      var y = years[parseInt(cv.dataset.i, 10) - 1];
+      if (!y || !y.script) { cv.remove(); return; }
+      try {
+        var box = cv.parentNode ? cv.parentNode.clientWidth : 0;
+        var w = Math.max(240, Math.min(340, Math.round(box || 320)));
+        window.FacePortrait.paint(cv, {
+          year: y.year,
+          age: y.ageA,
+          tone: y.script.tone,
+          scene: y.script.scene,
+          line: y.script.line,
+          portrait: state.portrait,
+          w: w, h: Math.round(w * 210 / 320)
+        });
+      } catch (e) { cv.remove(); }
+    });
+  }
+
+  var picLayerEl = null;
+  function openPic(y) {
+    if (!picLayerEl) {
+      picLayerEl = document.createElement('div');
+      picLayerEl.className = 'pic-layer';
+      picLayerEl.innerHTML = '<canvas class="pic-big"></canvas>';
+      picLayerEl.addEventListener('click', function () { picLayerEl.classList.remove('show'); });
+      document.body.appendChild(picLayerEl);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') picLayerEl.classList.remove('show');
+      });
+    }
+    var cv = picLayerEl.querySelector('.pic-big');
+    window.FacePortrait.paint(cv, {
+      year: y.year,
+      age: y.ageA,
+      tone: y.script.tone,
+      scene: y.script.scene,
+      line: y.script.line,
+      portrait: state.portrait,
+      w: 900, h: 591, dpr: 1
+    });
+    picLayerEl.classList.add('show');
   }
 
   function yearRow(y) {
@@ -1096,6 +1169,14 @@
       '</button>' +
       '<div class="year-body">' +
         '<div class="y-line"><span>' + ganzhi(y.year) + '年</span><span>·</span><span>' + esc(y.focusLabel) + '</span><span>·</span><span>' + esc(y.weather) + '</span></div>' +
+        (y.script ? '<div class="y-script">' +
+          '<canvas class="y-pic" data-i="' + y.index + '" aria-label="' + y.year + ' 年的样子"></canvas>' +
+          '<ul class="y-events">' + y.script.events.map(function (ev) {
+            return '<li data-t="' + ev.tone + '"><span class="m">' + esc(ev.month) + '</span>' +
+              '<span class="tag">' + esc(ev.tag) + '</span>' +
+              '<span class="tx">' + esc(ev.text) + '</span></li>';
+          }).join('') + '</ul>' +
+        '</div>' : '') +
         '<p class="y-sum">' + esc(y.summary) + '</p>' +
         '<div class="y-domains">' +
           '<div><h5>事业与创造</h5><p>' + esc(y.career) + '</p></div>' +

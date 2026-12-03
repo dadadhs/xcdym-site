@@ -288,8 +288,11 @@ body.light .sec-title::after{
 }
 
 body.light .sec-cards{
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  display:grid;grid-template-columns:repeat(3,1fr);
   gap:22px;width:100%;max-width:880px;margin:0 auto;
+}
+body.light .sec-cards.two{
+  grid-template-columns:repeat(2,1fr);max-width:583px;
 }
 body.light .entry{
   display:flex;flex-direction:column;
@@ -366,7 +369,8 @@ body.light .foot{
   body.light .home{padding:36px 16px 54px}
   body.light .hero{margin-bottom:32px}
   body.light .hero .sub{font-size:13px}
-  body.light .sec-cards{grid-template-columns:1fr;max-width:460px;gap:16px}
+  body.light .sec-cards,
+  body.light .sec-cards.two{grid-template-columns:1fr;max-width:460px;gap:16px}
   body.light .entry-thumb{aspect-ratio:2/1}
   body.light .entry-thumb svg{width:36%;height:60%}
   body.light .notice{flex-direction:column;gap:16px;margin-top:38px;padding:22px 20px}

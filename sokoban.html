@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<title>推箱子 · xcdym</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .sk-board{
+    display:grid;
+    grid-template-columns:repeat(var(--cols),1fr);
+    gap:3px;
+    width:min(92vw,368px);
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:10px;
+    touch-action:none;
+  }
+  .sk-cell{position:relative;aspect-ratio:1;border-radius:3px}
+  .sk-cell.floor{background:#141a24}
+  .sk-cell.wall{background:linear-gradient(180deg,#232c3c,#1a2230);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+  .sk-cell .goal{
+    position:absolute;inset:36%;border-radius:50%;
+    background:rgba(232,164,90,.55);box-shadow:0 0 8px rgba(232,164,90,.35);
+  }
+  .sk-cell .obj{position:absolute}
+  .sk-cell .obj.box{
+    inset:11%;border-radius:4px;
+    background:linear-gradient(180deg,#d3aa72,#ac7f4d);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 2px 5px rgba(0,0,0,.4);
+    transition:background .12s;
+  }
+  .sk-cell .obj.box.on{
+    background:linear-gradient(180deg,#95d2a2,#5da874);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 10px rgba(120,200,140,.45);
+  }
+  .sk-cell .obj.player{
+    inset:16%;border-radius:50%;
+    background:radial-gradient(circle at 34% 30%,#ffe3d2,#e8735a 58%,#bf5236);
+    box-shadow:0 2px 8px rgba(232,115,90,.5);
+  }
+  .sk-board.done{opacity:.72}
+  .sk-actions{display:flex;gap:10px;margin-top:-4px}
+  .sk-actions .btn{padding:9px 16px;font-size:13.5px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="logo" href="./">xcdym<span>.com</span></a>
+</header>
+
+<main class="wrap">
+  <div class="hud">
+    <div class="chip"><b id="lv">1 / 20</b><span>关卡</span></div>
+    <div class="chip"><b id="moves">0</b><span>步数</span></div>
+    <div class="chip"><b id="pushes">0</b><span>推动</span></div>
+  </div>
+
+  <div class="sk-board" id="board"></div>
+
+  <div class="sk-actions">
+    <button class="btn" id="undo">撤销一步</button>
+    <button class="btn" id="restart">重来</button>
+  </div>
+
+  <div class="pad">
+    <span class="sp"></span>
+    <button type="button" data-dir="up" aria-label="上">▲</button>
+    <span class="sp"></span>
+    <button type="button" data-dir="left" aria-label="左">◀</button>
+    <span class="sp"></span>
+    <button type="button" data-dir="right" aria-label="右">▶</button>
+    <span class="sp"></span>
+    <button type="button" data-dir="down" aria-label="下">▼</button>
+    <span class="sp"></span>
+  </div>
+
+  <p class="hint" id="hint">方向键 / WASD 移动，U 撤销，R 重来<br>把所有箱子推到橙色点上</p>
+</main>
+
+<footer class="foot">© 2026 xcdym.com</footer>
+
+<script>
+(function(){
+  var LEVELS = [
+    [
+      "#######",
+      "#     #",
+      "#  .  #",
+      "#  $  #",
+      "#  @  #",
+      "#######"
+    ],
+    [
+      "#######",
+      "#  .  #",
+      "#     #",
+      "#  $  #",
+      "#  @  #",
+      "#######"
+    ],
+    [
+      "#######",
+      "#.    #",
+      "#     #",
+      "#  $  #",
+      "#  @  #",
+      "#######"
+    ],
+    [
+      "########",
+      "#  ..  #",
+      "#  $$  #",
+      "#  @   #",
+      "########"
+    ],
+    [
+      "########",
+      "#   .  #",
+      "# #    #",
+      "#   $  #",
+      "#   @  #",
+      "########"
+    ],
+    [
+      "#########",
+      "#  .    #",
+      "#  $    #",
+      "#    @  #",
+      "#  $    #",
+      "#  .    #",
+      "#########"
+    ],
+    [
+      "#########",
+      "#  #    #",
+      "#  # .  #",
+      "#    $  #",
+      "#  @    #",
+      "#########"
+    ],
+    [
+      "########",
+      "#      #",
+      "# .  . #",
+      "# $  $ #",
+      "#  @   #",
+      "########"
+    ],
+    [
+      "#########",
+      "#  ...  #",
+      "#  $$$  #",
+      "#   @   #",
+      "#########"
+    ],
+    [
+      "##########",
+      "#    .   #",
+      "#        #",
+      "#    $   #",
+      "#   @    #",
+      "##########"
+    ],
+    [
+      "#########",
+      "# .   . #",
+      "#       #",
+      "#  $ $  #",
+      "#   @   #",
+      "#########"
+    ],
+    [
+      "#########",
+      "#  .#.  #",
+      "#  $ $  #",
+      "#   @   #",
+      "#########"
+    ],
+    [
+      "##########",
+      "#   ...  #",
+      "#   $$$  #",
+      "#        #",
+      "#   @    #",
+      "##########"
+    ],
+    [
+      "##########",
+      "# .    . #",
+      "#  #  #  #",
+      "#  $  $  #",
+      "#    @   #",
+      "##########"
+    ],
+    [
+      "##########",
+      "#  ....  #",
+      "#  $$$$  #",
+      "#        #",
+      "#   @    #",
+      "##########"
+    ],
+    [
+      "###########",
+      "#   . .   #",
+      "#         #",
+      "#   $ $   #",
+      "#         #",
+      "#    @    #",
+      "###########"
+    ],
+    [
+      "###########",
+      "#  . . .  #",
+      "#    $    #",
+      "#  $   $  #",
+      "#    @    #",
+      "###########"
+    ],
+    [
+      "###########",
+      "#  ....   #",
+      "#  $$$$   #",
+      "#         #",
+      "#    @    #",
+      "###########"
+    ],
+    [
+      "##########",
+      "#  . .   #",
+      "#   #    #",
+      "# $   $  #",
+      "#   @    #",
+      "##########"
+    ],
+    [
+      "###########",
+      "#  .....  #",
+      "#  $$$$$  #",
+      "#         #",
+      "#    @    #",
+      "###########"
+    ]
+  ];
+
+  var boardEl = document.getElementById('board');
+  var lvEl = document.getElementById('lv');
+  var movesEl = document.getElementById('moves');
+  var pushesEl = document.getElementById('pushes');
+  var hintEl = document.getElementById('hint');
+
+  var rows = 0, cols = 0;
+  var walls, goals, boxes, player;
+  var moves = 0, pushes = 0;
+  var history = [];
+  var done = false;
+  var levelIndex = 0;
+  var cellEls = [];
+
+  function key(r, c){ return r + ',' + c; }
+
+  function load(idx){
+    levelIndex = idx;
+    var map = LEVELS[idx];
+    rows = map.length;
+    cols = map[0].length;
+    walls = new Set();
+    goals = new Set();
+    boxes = new Set();
+    player = { r: 1, c: 1 };
+    moves = 0;
+    pushes = 0;
+    history = [];
+    done = false;
+
+    for (var r = 0; r < rows; r++){
+      for (var c = 0; c < cols; c++){
+        var ch = map[r][c];
+        if (ch === '#') walls.add(key(r, c));
+        if (ch === '.' || ch === '*' || ch === '+') goals.add(key(r, c));
+        if (ch === '$' || ch === '*') boxes.add(key(r, c));
+        if (ch === '@' || ch === '+') player = { r: r, c: c };
+      }
+    }
+
+    buildDom();
+    render();
+    updateHud();
+    boardEl.classList.remove('done');
+    hideOverlay();
+  }
+
+  function buildDom(){
+    boardEl.style.setProperty('--cols', cols);
+    boardEl.innerHTML = '';
+    cellEls = [];
+    for (var r = 0; r < rows; r++){
+      for (var c = 0; c < cols; c++){
+        var d = document.createElement('div');
+        d.className = 'sk-cell floor';
+        var g = document.createElement('i');
+        g.className = 'goal';
+        g.style.display = 'none';
+        var o = document.createElement('i');
+        o.className = 'obj';
+        o.style.display = 'none';
+        d.appendChild(g);
+        d.appendChild(o);
+        boardEl.appendChild(d);
+        cellEls.push({ el: d, goal: g, obj: o });
+      }
+    }
+  }
+
+  function render(){
+    for (var r = 0; r < rows; r++){
+      for (var c = 0; c < cols; c++){
+        var cell = cellEls[r * cols + c];
+        var k = key(r, c);
+        var isWall = walls.has(k);
+        cell.el.className = 'sk-cell ' + (isWall ? 'wall' : 'floor');
+        cell.goal.style.display = (!isWall && goals.has(k)) ? '' : 'none';
+
+        var obj = cell.obj;
+        if (isWall){
+          obj.style.display = 'none';
+        } else if (boxes.has(k)){
+          obj.style.display = '';
+          obj.className = 'obj box' + (goals.has(k) ? ' on' : '');
+        } else if (player.r === r && player.c === c){
+          obj.style.display = '';
+          obj.className = 'obj player';
+        } else {
+          obj.style.display = 'none';
+        }
+      }
+    }
+  }
+
+  function updateHud(){
+    lvEl.textContent = (levelIndex + 1) + ' / ' + LEVELS.length;
+    movesEl.textContent = moves;
+    pushesEl.textContent = pushes;
+  }
+
+  function isWall(r, c){
+    if (r < 0 || c < 0 || r >= rows || c >= cols) return true;
+    return walls.has(key(r, c));
+  }
+
+  function move(dr, dc){
+    if (done) return;
+    var nr = player.r + dr, nc = player.c + dc;
+    if (isWall(nr, nc)) return;
+
+    var k = key(nr, nc);
+    var pushed = false;
+    if (boxes.has(k)){
+      var br = nr + dr, bc = nc + dc;
+      if (isWall(br, bc) || boxes.has(key(br, bc))) return;
+      boxes.delete(k);
+      boxes.add(key(br, bc));
+      pushes++;
+      pushed = true;
+    }
+
+    history.push({
+      r: player.r, c: player.c,
+      boxes: Array.prototype.slice.call(Array.from(boxes)),
+      moves: moves, pushes: pushes, pushed: pushed
+    });
+
+    player = { r: nr, c: nc };
+    moves++;
+    render();
+    updateHud();
+    checkWin();
+  }
+
+  function undo(){
+    if (!history.length) return;
+    var prev = history.pop();
+    player = { r: prev.r, c: prev.c };
+    boxes = new Set(prev.boxes);
+    moves = prev.moves;
+    pushes = prev.pushes;
+    done = false;
+    boardEl.classList.remove('done');
+    hideOverlay();
+    render();
+    updateHud();
+  }
+
+  function checkWin(){
+    var ok = boxes.size === goals.size;
+    if (ok){
+      boxes.forEach(function(k){
+        if (!goals.has(k)) ok = false;
+      });
+    }
+    if (ok){
+      done = true;
+      boardEl.classList.add('done');
+      showOverlay();
+    }
+  }
+
+  var overlay = null;
+  function showOverlay(){
+    var last = levelIndex === LEVELS.length - 1;
+    if (!overlay){
+      overlay = document.createElement('div');
+      overlay.className = 'overlay show';
+      overlay.style.position = 'fixed';
+      overlay.style.inset = '0';
+      overlay.style.borderRadius = '0';
+      overlay.style.zIndex = '50';
+      overlay.innerHTML = '<h3 id="ovT"></h3><p id="ovP"></p><button class="btn" id="ovB"></button>';
+      document.body.appendChild(overlay);
+      overlay.addEventListener('click', function(e){
+        if (e.target.id === 'ovB') next();
+      });
+    }
+    document.getElementById('ovT').textContent = last ? '全部通关' : '过 关';
+    document.getElementById('ovP').textContent = '步数 ' + moves + ' · 推动 ' + pushes +
+      (last ? '' : ' · 第 ' + (levelIndex + 1) + ' 关');
+    document.getElementById('ovB').textContent = last ? '从第一关再来' : '下一关';
+    overlay.classList.add('show');
+  }
+  function hideOverlay(){
+    if (overlay) overlay.classList.remove('show');
+  }
+
+  function next(){
+    hideOverlay();
+    if (levelIndex === LEVELS.length - 1) load(0);
+    else load(levelIndex + 1);
+  }
+
+  // 键盘
+  var DIRS = {
+    ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1],
+    w: [-1, 0], s: [1, 0], a: [0, -1], d: [0, 1],
+    W: [-1, 0], S: [1, 0], A: [0, -1], D: [0, 1]
+  };
+  document.addEventListener('keydown', function(e){
+    if (done && (e.key === ' ' || e.key === 'Enter')){ e.preventDefault(); next(); return; }
+    if (DIRS[e.key]){
+      e.preventDefault();
+      move(DIRS[e.key][0], DIRS[e.key][1]);
+      return;
+    }
+    if (e.key === 'u' || e.key === 'U'){ e.preventDefault(); undo(); }
+    if (e.key === 'r' || e.key === 'R'){ e.preventDefault(); load(levelIndex); }
+  });
+
+  // 方向键
+  var PAD = { up: [-1, 0], down: [1, 0], left: [0, -1], right: [0, 1] };
+  document.querySelectorAll('.pad button').forEach(function(b){
+    b.addEventListener('click', function(e){
+      e.preventDefault();
+      var d = PAD[b.getAttribute('data-dir')];
+      if (d) move(d[0], d[1]);
+    });
+  });
+
+  document.getElementById('undo').addEventListener('click', undo);
+  document.getElementById('restart').addEventListener('click', function(){ load(levelIndex); });
+
+  // 触屏滑动
+  var sx = 0, sy = 0, tracking = false;
+  boardEl.addEventListener('touchstart', function(e){
+    var t = e.changedTouches[0];
+    sx = t.clientX; sy = t.clientY; tracking = true;
+  }, { passive: true });
+  boardEl.addEventListener('touchend', function(e){
+    if (!tracking) return;
+    tracking = false;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) < 22 && Math.abs(dy) < 22) return;
+    if (Math.abs(dx) > Math.abs(dy)) move(0, dx > 0 ? 1 : -1);
+    else move(dy > 0 ? 1 : -1, 0);
+  }, { passive: true });
+
+  load(0);
+})();
+</script>
+</body>
+</html>

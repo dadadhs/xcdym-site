@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<title>打砖块 · xcdym</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .brk{position:relative}
+  .brk canvas{
+    display:block;width:min(86vw,340px);height:auto;aspect-ratio:480/640;
+    border-radius:10px;background:#0e1219;touch-action:none;
+  }
+  .brk .overlay{backdrop-filter:none;background:rgba(10,12,17,.62)}
+  .brk-actions{display:flex;gap:10px;margin-top:-4px}
+  .brk-actions .btn{padding:9px 18px;font-size:13.5px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="logo" href="./">xcdym<span>.com</span></a>
+</header>
+
+<main class="wrap">
+  <div class="hud">
+    <div class="chip"><b id="score">0</b><span>分数</span></div>
+    <div class="chip"><b id="lives">3</b><span>球数</span></div>
+    <div class="chip"><b id="level">1</b><span>关卡</span></div>
+  </div>
+
+  <div class="board brk">
+    <canvas id="cvs" width="480" height="640"></canvas>
+    <div class="overlay" id="overlay">
+      <h3 id="ovTitle">打砖块</h3>
+      <p id="ovText">点击画面开始</p>
+      <button class="btn" id="ovBtn">开始</button>
+    </div>
+  </div>
+
+  <div class="brk-actions">
+    <button class="btn" id="restart">新游戏</button>
+  </div>
+
+  <p class="hint">← → / A D 移动挡板，空格发球<br>手机按住画面左右拖动</p>
+</main>
+
+<footer class="foot">© 2026 xcdym.com</footer>
+
+<script>
+(function(){
+  var cvs = document.getElementById('cvs');
+  var ctx = cvs.getContext('2d');
+  var W = 480, H = 640;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cvs.width = W * dpr;
+  cvs.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  var scoreEl = document.getElementById('score');
+  var livesEl = document.getElementById('lives');
+  var levelEl = document.getElementById('level');
+  var overlay = document.getElementById('overlay');
+  var ovTitle = document.getElementById('ovTitle');
+  var ovText  = document.getElementById('ovText');
+  var ovBtn   = document.getElementById('ovBtn');
+
+  var PAD_Y = H - 44, PAD_H = 12, PAD_W_BASE = 96;
+  var paddle = { x: (W - PAD_W_BASE) / 2, w: PAD_W_BASE, targetX: (W - PAD_W_BASE) / 2 };
+  var ball = { x: W / 2, y: 0, vx: 0, vy: 0, r: 7 };
+  var bricks = [];
+  var score = 0, lives = 3, level = 1;
+  var speed = 4.6;
+  var state = 'idle';   // idle | playing | dead | over | cleared
+  var keys = { left: false, right: false };
+  var dragging = false;
+  var lastT = 0;
+
+  var PALETTE = ['#e8735a', '#e8a45a', '#e8c95a', '#7fc08a', '#6fb0d8', '#9b8fe0'];
+
+  function hud(){
+    scoreEl.textContent = score;
+    livesEl.textContent = Math.max(0, lives);
+    levelEl.textContent = level;
+  }
+
+  function buildLevel(){
+    bricks = [];
+    var cols = 8;
+    var rows = Math.min(3 + level, 6);
+    var padX = 20, gap = 6, bh = 22, top = 64;
+    var bw = (W - padX * 2 - gap * (cols - 1)) / cols;
+    for (var r = 0; r < rows; r++){
+      for (var c = 0; c < cols; c++){
+        // 高关卡从第二行起挖掉部分砖块，形状每关不同
+        if (level >= 2 && r === 1 && (c % 5 === level % 5)) continue;
+        if (level >= 3 && r === 2 && (c + level) % 4 === 0) continue;
+        bricks.push({
+          x: padX + c * (bw + gap),
+          y: top + r * (bh + gap),
+          w: bw, h: bh,
+          color: PALETTE[r % PALETTE.length],
+          hp: (level >= 4 && r === 0) ? 2 : 1,
+          alive: true
+        });
+      }
+    }
+  }
+
+  function resetBall(){
+    paddle.w = Math.max(64, PAD_W_BASE - (level - 1) * 5);
+    paddle.x = Math.min(Math.max(0, paddle.x), W - paddle.w);
+    paddle.targetX = paddle.x;
+    ball.x = paddle.x + paddle.w / 2;
+    ball.y = PAD_Y - ball.r - 2;
+    ball.vx = 0;
+    ball.vy = 0;
+  }
+
+  function launch(){
+    if (state !== 'playing') return;
+    if (ball.vx !== 0 || ball.vy !== 0) return;
+    var ang = (Math.random() * 0.5 - 0.25);  // 略微随机，避免每次都一样
+    ball.vx = Math.sin(ang) * speed;
+    ball.vy = -Math.cos(ang) * speed;
+  }
+
+  function startGame(){
+    score = 0; lives = 3; level = 1; speed = 4.6;
+    buildLevel();
+    resetBall();
+    hud();
+    overlay.classList.remove('show');
+    state = 'playing';
+  }
+
+  function nextLevel(){
+    level++;
+    speed = 4.6 + (level - 1) * 0.32;
+    buildLevel();
+    resetBall();
+    hud();
+    state = 'playing';
+  }
+
+  function loseBall(){
+    lives--;
+    hud();
+    if (lives <= 0){
+      state = 'over';
+      ovTitle.textContent = '游戏结束';
+      ovText.textContent = '得分 ' + score + ' · 第 ' + level + ' 关';
+      ovBtn.textContent = '再来一局';
+      overlay.classList.add('show');
+    } else {
+      resetBall();
+      state = 'playing';
+    }
+  }
+
+  function hitBrick(b){
+    b.hp--;
+    if (b.hp <= 0){
+      b.alive = false;
+      score += 10 + level * 2;
+    } else {
+      score += 4;
+    }
+    hud();
+  }
+
+  function physics(step){
+    ball.x += ball.vx * step;
+    ball.y += ball.vy * step;
+
+    // 左右墙
+    if (ball.x - ball.r < 0){ ball.x = ball.r; ball.vx = Math.abs(ball.vx); }
+    if (ball.x + ball.r > W){ ball.x = W - ball.r; ball.vx = -Math.abs(ball.vx); }
+    // 顶墙
+    if (ball.y - ball.r < 0){ ball.y = ball.r; ball.vy = Math.abs(ball.vy); }
+
+    // 挡板
+    if (ball.vy > 0 &&
+        ball.y + ball.r >= PAD_Y &&
+        ball.y - ball.r <= PAD_Y + PAD_H &&
+        ball.x >= paddle.x - ball.r &&
+        ball.x <= paddle.x + paddle.w + ball.r){
+      var rel = (ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2);
+      rel = Math.max(-1, Math.min(1, rel));
+      var ang = rel * 1.02;                       // 最大约 58 度
+      var sp = Math.sqrt(ball.vx * ball.vx + ball.vy * ball.vy);
+      ball.vx = Math.sin(ang) * sp;
+      ball.vy = -Math.abs(Math.cos(ang) * sp);
+      ball.y = PAD_Y - ball.r - 0.5;
+    }
+
+    // 砖块
+    for (var i = 0; i < bricks.length; i++){
+      var b = bricks[i];
+      if (!b.alive) continue;
+      var nx = Math.max(b.x, Math.min(ball.x, b.x + b.w));
+      var ny = Math.max(b.y, Math.min(ball.y, b.y + b.h));
+      var dx = ball.x - nx, dy = ball.y - ny;
+      if (dx * dx + dy * dy > ball.r * ball.r) continue;
+
+      var cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+      var penX = (b.w / 2 + ball.r) - Math.abs(ball.x - cx);
+      var penY = (b.h / 2 + ball.r) - Math.abs(ball.y - cy);
+      if (penX < penY){
+        ball.x += ball.x < cx ? -penX : penX;
+        ball.vx = -ball.vx;
+      } else {
+        ball.y += ball.y < cy ? -penY : penY;
+        ball.vy = -ball.vy;
+      }
+      hitBrick(b);
+      break;
+    }
+
+    // 掉球
+    if (ball.y - ball.r > H){
+      loseBall();
+    }
+  }
+
+  function allCleared(){
+    for (var i = 0; i < bricks.length; i++){
+      if (bricks[i].alive) return false;
+    }
+    return true;
+  }
+
+  function draw(){
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#101720');
+    g.addColorStop(1, '#0b0f16');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    // 砖块
+    for (var i = 0; i < bricks.length; i++){
+      var b = bricks[i];
+      if (!b.alive) continue;
+      ctx.fillStyle = b.color;
+      roundRect(b.x, b.y, b.w, b.h, 5);
+      ctx.fill();
+      // 顶部高光
+      ctx.fillStyle = 'rgba(255,255,255,.22)';
+      roundRect(b.x + 2, b.y + 2, b.w - 4, Math.max(3, b.h * 0.28), 3);
+      ctx.fill();
+      // 双层砖描边
+      if (b.hp > 1){
+        ctx.strokeStyle = 'rgba(255,255,255,.65)';
+        ctx.lineWidth = 1.5;
+        roundRect(b.x + 1.5, b.y + 1.5, b.w - 3, b.h - 3, 4);
+        ctx.stroke();
+      }
+    }
+
+    // 挡板
+    var pg = ctx.createLinearGradient(0, PAD_Y, 0, PAD_Y + PAD_H);
+    pg.addColorStop(0, '#f0c27a');
+    pg.addColorStop(1, '#d99a4e');
+    ctx.fillStyle = pg;
+    roundRect(paddle.x, PAD_Y, paddle.w, PAD_H, 6);
+    ctx.fill();
+
+    // 球
+    ctx.save();
+    ctx.shadowColor = 'rgba(232,115,90,.9)';
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = '#ffe9e2';
+    ctx.beginPath();
+    ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function roundRect(x, y, w, h, r){
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function update(dt){
+    // 挡板跟随
+    if (keys.left) paddle.targetX -= 8 * dt;
+    if (keys.right) paddle.targetX += 8 * dt;
+    paddle.targetX = Math.max(0, Math.min(W - paddle.w, paddle.targetX));
+    paddle.x += (paddle.targetX - paddle.x) * Math.min(1, 0.45 * dt);
+    paddle.x = Math.max(0, Math.min(W - paddle.w, paddle.x));
+
+    if (state !== 'playing') return;
+
+    if (allCleared()){ nextLevel(); return; }
+
+    if (ball.vx === 0 && ball.vy === 0){
+      // 未发球，跟着挡板
+      ball.x = paddle.x + paddle.w / 2;
+      ball.y = PAD_Y - ball.r - 2;
+      return;
+    }
+
+    var steps = 4;
+    for (var i = 0; i < steps; i++){
+      if (state !== 'playing') break;
+      physics(dt / steps);
+    }
+    if (state === 'playing' && allCleared()) nextLevel();
+  }
+
+  function frame(t){
+    if (!lastT) lastT = t;
+    var dt = Math.min(2.2, (t - lastT) / 16.67);
+    lastT = t;
+    update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- 输入 ----------
+  document.addEventListener('keydown', function(e){
+    var k = e.key;
+    if (k === 'ArrowLeft' || k === 'a' || k === 'A'){ keys.left = true; e.preventDefault(); }
+    if (k === 'ArrowRight' || k === 'd' || k === 'D'){ keys.right = true; e.preventDefault(); }
+    if (k === ' ' || k === 'Enter'){
+      e.preventDefault();
+      if (state === 'idle' || state === 'over') startGame();
+      else launch();
+    }
+  });
+  document.addEventListener('keyup', function(e){
+    var k = e.key;
+    if (k === 'ArrowLeft' || k === 'a' || k === 'A') keys.left = false;
+    if (k === 'ArrowRight' || k === 'd' || k === 'D') keys.right = false;
+  });
+
+  function pointerX(e){
+    var rect = cvs.getBoundingClientRect();
+    var px = (e.clientX - rect.left) / rect.width * W;
+    return px;
+  }
+
+  cvs.addEventListener('pointerdown', function(e){
+    if (state === 'idle' || state === 'over'){ startGame(); return; }
+    dragging = true;
+    if (cvs.setPointerCapture) cvs.setPointerCapture(e.pointerId);
+    paddle.targetX = pointerX(e) - paddle.w / 2;
+    launch();
+    e.preventDefault();
+  });
+  cvs.addEventListener('pointermove', function(e){
+    if (!dragging) return;
+    paddle.targetX = pointerX(e) - paddle.w / 2;
+    e.preventDefault();
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function(ev){
+    cvs.addEventListener(ev, function(){ dragging = false; });
+  });
+
+  ovBtn.addEventListener('click', function(){
+    startGame();
+  });
+
+  document.getElementById('restart').addEventListener('click', function(){
+    startGame();
+  });
+
+  // ---------- 启动 ----------
+  buildLevel();
+  resetBall();
+  hud();
+  ovTitle.textContent = '打砖块';
+  ovText.textContent = '点击开始 · 左右移动挡板接住球';
+  ovBtn.textContent = '开始';
+  overlay.classList.add('show');
+  state = 'idle';
+  requestAnimationFrame(frame);
+
+  window.__brick = {
+    start: startGame,
+    launch: launch,
+    update: update,
+    draw: draw,
+    info: function(){
+      return {
+        state: state, score: score, lives: lives, level: level,
+        ballX: ball.x, ballY: ball.y,
+        vx: ball.vx, vy: ball.vy,
+        alive: bricks.filter(function(b){ return b.alive; }).length
+      };
+    },
+    clearAll: function(){
+      bricks.forEach(function(b){ b.alive = false; });
+    }
+  };
+})();
+</script>
+</body>
+</html>

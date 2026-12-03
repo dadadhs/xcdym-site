@@ -12,6 +12,8 @@
   Cache-Control: public, max-age=300
 /face/js/*
   Cache-Control: public, max-age=300
+/face/bg/*
+  Cache-Control: public, max-age=2592000
 /style.css
   Cache-Control: public, max-age=300
 /face/vendor/wasm/*.wasm

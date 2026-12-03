@@ -8,6 +8,7 @@ window.FacePortrait = (function () {
   var BUNDLE = './vendor/vision_bundle.mjs';
   var WASM_DIR = './vendor/wasm';
   var MODEL = './models/selfie_segmenter.tflite';
+  var BG_DIR = './bg/';
 
   // 以本脚本位置推算站点根，避免动态 import 按 js/ 目录解析
   (function () {
@@ -17,7 +18,96 @@ window.FacePortrait = (function () {
     BUNDLE = base + 'vendor/vision_bundle.mjs';
     WASM_DIR = base + 'vendor/wasm';
     MODEL = base + 'models/selfie_segmenter.tflite';
+    BG_DIR = base + 'bg/';
   })();
+
+  /* ---------------- 风景背景 ---------------- */
+  /* 按情绪分三组：顺境用开阔向上的景，平淡用日常景，低谷用安静清冷的景
+     图片全部是本地资源（CC/AI 生成后压缩，无第三方请求） */
+  var BG_GROUPS = {
+    up: ['02_city', '03_peak', '04_road', '08_forest'],
+    mix: ['01_beach', '05_roof', '06_field', '09_plane'],
+    down: ['07_rain', '10_star', '11_cabin', '12_lake']
+  };
+  var bgCache = {};
+  var bgCursor = {};
+
+  function loadBg(name) {
+    if (bgCache[name]) return bgCache[name];
+    var p = new Promise(function (res) {
+      var im = new Image();
+      im.decoding = 'async';
+      im.onload = function () { bgCache[name] = im; res(im); };
+      im.onerror = function () { bgCache[name] = null; res(null); };
+      im.src = BG_DIR + name + '.webp';
+    });
+    bgCache[name] = p;
+    return p;
+  }
+
+  // 预加载全部背景；任何一张失败都不影响整体
+  function warmup() {
+    var all = [];
+    Object.keys(BG_GROUPS).forEach(function (k) {
+      BG_GROUPS[k].forEach(function (n) {
+        all.push(loadBg(n).catch(function () { return null; }));
+      });
+    });
+    return Promise.all(all);
+  }
+
+  function resetBgs() { bgCursor = {}; }
+
+  function hashStr(s) {
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function rngOf(num) {
+    var a = num >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // 按情绪组轮流取图，同组内不重复；调用前 resetBgs() 可从头开始
+  function bgFor(tone) {
+    var grp = BG_GROUPS[tone] || BG_GROUPS.mix;
+    var key = tone || 'mix';
+    var r = rngOf(hashStr(key));
+    var order = grp.slice();
+    for (var i = order.length - 1; i > 0; i--) {
+      var j = Math.floor(r() * (i + 1));
+      var t = order[i]; order[i] = order[j]; order[j] = t;
+    }
+    var n = bgCursor[key] || 0;
+    bgCursor[key] = n + 1;
+    var name = order[n % order.length];
+    var got = bgCache[name];
+    return (got && got.naturalWidth) ? got : null;
+  }
+
+  // canvas 的 fill 改成 fill+描边，手绘元素叠在照片上时是线框而非色块
+  function strokeProxy(ctx) {
+    if (typeof Proxy === 'undefined') return ctx;
+    return new Proxy(ctx, {
+      get: function (t, k) {
+        if (k === 'fill') {
+          return function () { t.fill(); t.stroke(); };
+        }
+        var v = t[k];
+        return typeof v === 'function' ? v.bind(t) : v;
+      }
+    });
+  }
 
   var segPromise = null;
   function getSegmenter() {
@@ -320,63 +410,137 @@ window.FacePortrait = (function () {
     g.clearRect(0, 0, W, H);
 
     var pal = PALETTE[o.tone] || PALETTE.mix;
+    var photo = (o.bg && o.bg.naturalWidth) ? o.bg : null;
 
-    // 底色
-    var bg = g.createLinearGradient(0, 0, W * 0.3, H);
-    bg.addColorStop(0, pal.a);
-    bg.addColorStop(1, pal.b);
-    g.fillStyle = bg;
-    g.fillRect(0, 0, W, H);
+    if (photo) {
+      /* 照片打底：铺满 + 虚化 + 压暗 + 统一冷暖
+         背景必须虚：人像是肩部以上的特写，实景清楚会显得人比山大，虚掉才像景深 */
+      var iw = photo.naturalWidth, ih = photo.naturalHeight;
+      var sc = Math.max(W / iw, H / ih);
+      var dw = iw * sc, dh = ih * sc;
 
-    // 右侧微光
-    var rg = g.createRadialGradient(W * 0.68, H * 0.42, 4, W * 0.68, H * 0.42, H * 0.92);
-    rg.addColorStop(0, hexA(pal.accent, 0.20));
-    rg.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = rg;
-    g.fillRect(0, 0, W, H);
+      var bw = Math.max(6, Math.round(W / 4));
+      var bh = Math.max(6, Math.round(H / 4));
+      var bcv = mk(Math.round(bw * dpr), Math.round(bh * dpr));
+      var bgc = bcv.getContext('2d');
+      bgc.drawImage(
+        photo,
+        (iw - W / sc) / 2, (ih - H / sc) / 2, W / sc, H / sc,
+        0, 0, bcv.width, bcv.height
+      );
+      g.imageSmoothingEnabled = true;
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(bcv, 0, 0, bcv.width, bcv.height, 0, 0, W, H);
 
-    // 场景剪影
+      // 左侧压暗，只压到文字区，右边留出风景
+      var lg = g.createLinearGradient(0, 0, W * 0.86, 0);
+      lg.addColorStop(0, 'rgba(8,10,12,.84)');
+      lg.addColorStop(0.52, 'rgba(8,10,12,.38)');
+      lg.addColorStop(1, 'rgba(8,10,12,0)');
+      g.fillStyle = lg;
+      g.fillRect(0, 0, W, H);
+
+      // 上、下压暗
+      var gtop = g.createLinearGradient(0, 0, 0, H * 0.36);
+      gtop.addColorStop(0, 'rgba(8,10,12,.50)');
+      gtop.addColorStop(1, 'rgba(8,10,12,0)');
+      g.fillStyle = gtop;
+      g.fillRect(0, 0, W, H * 0.36);
+
+      var gbot = g.createLinearGradient(0, H * 0.58, 0, H);
+      gbot.addColorStop(0, 'rgba(8,10,12,0)');
+      gbot.addColorStop(1, 'rgba(8,10,12,.86)');
+      g.fillStyle = gbot;
+      g.fillRect(0, H * 0.58, W, H * 0.42);
+
+      // 冷暖统一：暖色年叠橙、冷色年叠蓝，顺带压掉一点艳度
+      g.save();
+      g.globalCompositeOperation = 'soft-light';
+      g.fillStyle = hexA(pal.accent, 0.48);
+      g.fillRect(0, 0, W, H);
+      g.restore();
+      g.fillStyle = 'rgba(8,10,12,.05)';
+      g.fillRect(0, 0, W, H);
+    } else {
+      // 照片缺失时退回纯渐变
+      var bg = g.createLinearGradient(0, 0, W * 0.3, H);
+      bg.addColorStop(0, pal.a);
+      bg.addColorStop(1, pal.b);
+      g.fillStyle = bg;
+      g.fillRect(0, 0, W, H);
+
+      // 右侧微光
+      var rg = g.createRadialGradient(W * 0.68, H * 0.42, 4, W * 0.68, H * 0.42, H * 0.92);
+      rg.addColorStop(0, hexA(pal.accent, 0.20));
+      rg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = rg;
+      g.fillRect(0, 0, W, H);
+    }
+
+    // 手绘元素：照片上做线框印章，纯色底上做剪影
     var motif = MOTIF[o.scene] || MOTIF.road;
-    g.save();
-    g.fillStyle = hexA(pal.accent, 0.30);
-    motif(g, W * 0.215, H * 0.46, H * 0.46);
-    g.restore();
+    if (photo) {
+      g.save();
+      g.strokeStyle = hexA(pal.accent, 0.44);
+      g.lineWidth = Math.max(0.9, H * 0.0055);
+      g.fillStyle = hexA(pal.accent, 0.06);
+      // 让 motif 内部的 fill 顺带描出轮廓（canvas 实例允许挂 expando）
+      var origFill = g.fill;
+      g.fill = function () { origFill.call(g); g.stroke(); };
+      try { motif(g, W * 0.155, H * 0.515, H * 0.235); }
+      finally { g.fill = origFill; }
+      g.restore();
+    } else {
+      g.save();
+      g.fillStyle = hexA(pal.accent, 0.30);
+      motif(g, W * 0.215, H * 0.46, H * 0.46);
+      g.restore();
 
-    // 地面：用渐变收边，避免一条硬线横穿人物
-    var gb = g.createLinearGradient(0, H * 0.76, 0, H);
-    gb.addColorStop(0, 'rgba(0,0,0,0)');
-    gb.addColorStop(0.5, 'rgba(0,0,0,.28)');
-    gb.addColorStop(1, 'rgba(0,0,0,.40)');
-    g.fillStyle = gb;
-    g.fillRect(0, H * 0.76, W, H * 0.24);
-    g.fillStyle = hexA(pal.accent, 0.16);
-    g.fillRect(0, H * 0.86, W, 1);
+      // 地面：用渐变收边，避免一条硬线横穿人物
+      var gb = g.createLinearGradient(0, H * 0.76, 0, H);
+      gb.addColorStop(0, 'rgba(0,0,0,0)');
+      gb.addColorStop(0.5, 'rgba(0,0,0,.28)');
+      gb.addColorStop(1, 'rgba(0,0,0,.40)');
+      g.fillStyle = gb;
+      g.fillRect(0, H * 0.76, W, H * 0.24);
+      g.fillStyle = hexA(pal.accent, 0.16);
+      g.fillRect(0, H * 0.86, W, 1);
+    }
 
     // 人像：底部对齐地面，按高度和宽度双向约束，避免糊满画幅
     if (o.portrait && o.portrait.canvas) {
       var p = o.portrait.canvas;
-      var ph = H * 0.76;
+      var ph = H * (photo ? 0.70 : 0.76);
       var pw = p.width * (ph / p.height);
-      var maxW = W * 0.42;
+      var maxW = W * (photo ? 0.38 : 0.42);
       if (pw > maxW) { pw = maxW; ph = p.height * (pw / p.width); }
-      var px = W * 0.705 - pw / 2;
-      var py = H * 0.86 - ph;
+      var px = W * (photo ? 0.715 : 0.705) - pw / 2;
+      var py = H * 0.865 - ph;
 
       var tmp = mk(W * dpr, H * dpr);
       var tg = tmp.getContext('2d');
       tg.setTransform(dpr, 0, 0, dpr, 0, 0);
       tg.drawImage(p, px, py, pw, ph);
+
+      // 抠图边缘会留一圈原背景的浅色描边：用四次「与自身平移版取交集」把它收缩掉
+      var ero = pw * 6 / Math.max(1, p.width);
+      tg.globalCompositeOperation = 'destination-in';
+      tg.drawImage(p, px - ero, py, pw, ph);
+      tg.drawImage(p, px + ero, py, pw, ph);
+      tg.drawImage(p, px, py - ero, pw, ph);
+      tg.drawImage(p, px, py + ero, pw, ph);
+
       // 统一色调
       tg.globalCompositeOperation = 'source-atop';
-      tg.fillStyle = hexA(pal.accent, 0.14);
+      tg.fillStyle = hexA(pal.accent, photo ? 0.20 : 0.14);
       tg.fillRect(0, 0, W, H);
-      // 底部融进背景
+      // 底部融进背景：照片背景时留更长的一段淡出，避免肩部被硬切
       tg.globalCompositeOperation = 'destination-out';
-      var fo = tg.createLinearGradient(0, py + ph * 0.70, 0, py + ph);
+      var fo = tg.createLinearGradient(0, py + ph * (photo ? 0.46 : 0.70), 0, py + ph);
       fo.addColorStop(0, 'rgba(0,0,0,0)');
       fo.addColorStop(1, 'rgba(0,0,0,1)');
       tg.fillStyle = fo;
-      tg.fillRect(0, py + ph * 0.70, W, ph * 0.32);
+      tg.fillRect(0, py + ph * (photo ? 0.46 : 0.70), W, ph * 0.56);
 
       g.drawImage(tmp, 0, 0, W, H);
     }
@@ -425,5 +589,11 @@ window.FacePortrait = (function () {
     g.fillRect(0, 0, W, H);
   }
 
-  return { prepare: prepare, paint: paint };
+  return {
+    prepare: prepare,
+    paint: paint,
+    warmup: warmup,
+    bgFor: bgFor,
+    resetBgs: resetBgs
+  };
 })();

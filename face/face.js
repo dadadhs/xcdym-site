@@ -877,6 +877,16 @@
         } catch (e) { console.warn('[face] 配图准备失败：', e); }
       }
 
+      // 风景背景：本地 webp，先取到再渲染，否则第一屏会是空底
+      if (window.FacePortrait && window.FacePortrait.warmup) {
+        try {
+          await Promise.race([
+            window.FacePortrait.warmup(),
+            new Promise(function (r) { setTimeout(function () { r(null); }, 4000); })
+          ]);
+        } catch (e) { console.warn('[face] 背景图加载失败：', e); }
+      }
+
       await wait(340);
       setLoadStep(0, true);
 
@@ -1114,12 +1124,17 @@
   /* 每年一张图：全部本地绘制 */
   function paintYearPics(host, years) {
     if (!window.FacePortrait) return;
+    try { window.FacePortrait.resetBgs(); } catch (e) {}
     $$('.y-pic', host).forEach(function (cv) {
       var y = years[parseInt(cv.dataset.i, 10) - 1];
       if (!y || !y.script) { cv.remove(); return; }
       try {
         var box = cv.parentNode ? cv.parentNode.clientWidth : 0;
         var w = Math.max(240, Math.min(340, Math.round(box || 320)));
+        // 背景按这一年的冷暖分配，并记在 y 上，放大时沿用同一张
+        var bg = null;
+        try { bg = window.FacePortrait.bgFor(y.script.tone); } catch (e) {}
+        y.__bg = bg;
         window.FacePortrait.paint(cv, {
           year: y.year,
           age: y.ageA,
@@ -1127,6 +1142,7 @@
           scene: y.script.scene,
           line: y.script.line,
           portrait: state.portrait,
+          bg: bg,
           w: w, h: Math.round(w * 210 / 320)
         });
       } catch (e) { cv.remove(); }
@@ -1153,6 +1169,7 @@
       scene: y.script.scene,
       line: y.script.line,
       portrait: state.portrait,
+      bg: y.__bg || null,
       w: 900, h: 591, dpr: 1
     });
     picLayerEl.classList.add('show');

@@ -42,8 +42,41 @@
     box-shadow:0 2px 8px rgba(232,115,90,.5);
   }
   .sk-board.done{opacity:.72}
-  .sk-actions{display:flex;gap:10px;margin-top:-4px}
-  .sk-actions .btn{padding:9px 16px;font-size:13.5px}
+  .sk-actions{display:flex;gap:8px;margin-top:-4px}
+  .sk-actions .btn{padding:9px 12px;font-size:13px}
+
+  button.chip{font:inherit;color:inherit;cursor:pointer}
+  button.chip:hover{border-color:#3a475c}
+
+  .sk-pick{
+    position:fixed;inset:0;z-index:60;display:none;
+    align-items:center;justify-content:center;padding:18px;
+    background:rgba(6,8,12,.76);
+  }
+  .sk-pick.show{display:flex}
+  .sk-pick-box{
+    width:min(92vw,432px);max-height:82vh;display:flex;flex-direction:column;gap:10px;
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 14px;
+  }
+  .sk-pick-head{display:flex;align-items:center;justify-content:space-between}
+  .sk-pick-head b{font-size:15px;letter-spacing:.02em}
+  .sk-close{
+    width:30px;height:30px;border-radius:9px;border:1px solid var(--line);
+    background:transparent;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;
+  }
+  .sk-close:hover{color:var(--text)}
+  .sk-pick-sub{margin:0;font-size:12px;color:var(--muted)}
+  .sk-pick-grid{
+    display:grid;grid-template-columns:repeat(10,1fr);gap:5px;
+    overflow-y:auto;padding-right:2px;
+  }
+  .sk-pick-grid button{
+    padding:7px 0;font-size:11.5px;font-variant-numeric:tabular-nums;
+    border-radius:7px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--muted);cursor:pointer;
+  }
+  .sk-pick-grid button.done{color:var(--accent-soft);border-color:rgba(246,130,31,.34)}
+  .sk-pick-grid button.cur{background:var(--accent);color:#12161e;border-color:var(--accent);font-weight:600}
 </style>
 </head>
 <body>
@@ -54,7 +87,7 @@
 
 <main class="wrap">
   <div class="hud">
-    <div class="chip"><b id="lv">1 / 20</b><span>关卡</span></div>
+    <button class="chip" id="lvChip"><b id="lv">1 / 100</b><span>关卡 · 选关</span></button>
     <div class="chip"><b id="moves">0</b><span>步数</span></div>
     <div class="chip"><b id="pushes">0</b><span>推动</span></div>
   </div>
@@ -62,8 +95,10 @@
   <div class="sk-board" id="board"></div>
 
   <div class="sk-actions">
-    <button class="btn" id="undo">撤销一步</button>
+    <button class="btn ghost" id="prev">上一关</button>
+    <button class="btn" id="undo">撤销</button>
     <button class="btn" id="restart">重来</button>
+    <button class="btn ghost" id="next">下一关</button>
   </div>
 
   <div class="pad">
@@ -78,14 +113,26 @@
     <span class="sp"></span>
   </div>
 
-  <p class="hint" id="hint">方向键 / WASD 移动，U 撤销，R 重来<br>把所有箱子推到橙色点上</p>
+  <p class="hint" id="hint">方向键 / WASD 移动，U 撤销，R 重来<br>把所有箱子推到橙色点上，共 100 关</p>
 </main>
+
+<div class="sk-pick" id="pick">
+  <div class="sk-pick-box">
+    <div class="sk-pick-head">
+      <b>选择关卡</b>
+      <button class="sk-close" id="pickClose" aria-label="关闭">×</button>
+    </div>
+    <p class="sk-pick-sub">已通关 <span id="doneCount">0</span> / 100 · 点关卡号直接跳转</p>
+    <div class="sk-pick-grid" id="pickGrid"></div>
+  </div>
+</div>
 
 <footer class="foot">© 2026 xcdym.com</footer>
 
 <script>
 (function(){
   var LEVELS = [
+    // 1 - 20 基础关
     [
       "#######",
       "#     #",
@@ -244,6 +291,850 @@
       "#         #",
       "#    @    #",
       "###########"
+    ],
+    // 21 - 40
+    [
+      "########",
+      "# # #  #",
+      "#    $ #",
+      "#    $@#",
+      "# .    #",
+      "#  .   #",
+      "########"
+    ],
+    [
+      "########",
+      "#      #",
+      "# $  $@#",
+      "#      #",
+      "# ### .#",
+      "#    . #",
+      "########"
+    ],
+    [
+      "########",
+      "#  @   #",
+      "#  $#  #",
+      "#      #",
+      "# #   .#",
+      "# $   .#",
+      "########"
+    ],
+    [
+      "########",
+      "#     ##",
+      "#    $ #",
+      "#      #",
+      "#.  ## #",
+      "#. @$  #",
+      "########"
+    ],
+    [
+      "########",
+      "#  $@ .#",
+      "# ### .#",
+      "#      #",
+      "# $    #",
+      "#      #",
+      "########"
+    ],
+    [
+      "########",
+      "#      #",
+      "#    $ #",
+      "# ##   #",
+      "#.  ## #",
+      "#. @$  #",
+      "########"
+    ],
+    [
+      "########",
+      "#    . #",
+      "#@$   .#",
+      "# $#   #",
+      "#      #",
+      "# #    #",
+      "########"
+    ],
+    [
+      "########",
+      "#      #",
+      "#  $@# #",
+      "# #    #",
+      "#     .#",
+      "# $   .#",
+      "########"
+    ],
+    [
+      "########",
+      "#    . #",
+      "#  $@ .#",
+      "#      #",
+      "# $#   #",
+      "#     ##",
+      "########"
+    ],
+    [
+      "########",
+      "#  @ ..#",
+      "## $ # #",
+      "#      #",
+      "# $    #",
+      "#      #",
+      "########"
+    ],
+    [
+      "########",
+      "##     #",
+      "#    $ #",
+      "#      #",
+      "#.  $  #",
+      "#.  @ ##",
+      "########"
+    ],
+    [
+      "########",
+      "#  @   #",
+      "# $$   #",
+      "#   #  #",
+      "#    .##",
+      "#    . #",
+      "########"
+    ],
+    [
+      "########",
+      "#   @  #",
+      "# # $$ #",
+      "#     ##",
+      "#..    #",
+      "#      #",
+      "########"
+    ],
+    [
+      "########",
+      "#   # .#",
+      "#   @ .#",
+      "#  #$  #",
+      "# $    #",
+      "#      #",
+      "########"
+    ],
+    [
+      "########",
+      "#   @  #",
+      "#   $$ #",
+      "#      #",
+      "# .  # #",
+      "# .#   #",
+      "########"
+    ],
+    [
+      "########",
+      "#    . #",
+      "#    . #",
+      "#    # #",
+      "# $$   #",
+      "# #@   #",
+      "########"
+    ],
+    [
+      "########",
+      "#    . #",
+      "#    . #",
+      "#@$    #",
+      "# $  ###",
+      "# #    #",
+      "########"
+    ],
+    [
+      "########",
+      "#    @ #",
+      "#   $$ #",
+      "#      #",
+      "##.    #",
+      "# .##  #",
+      "########"
+    ],
+    [
+      "########",
+      "#  @   #",
+      "#  $ ###",
+      "#    $ #",
+      "#.     #",
+      "#.##   #",
+      "########"
+    ],
+    [
+      "########",
+      "#      #",
+      "# $  $@#",
+      "#      #",
+      "#   ##.#",
+      "#  ## .#",
+      "########"
+    ],
+    // 41 - 60
+    [
+      "#########",
+      "#       #",
+      "#   $# ##",
+      "#   $@###",
+      "#    $  #",
+      "# .     #",
+      "# ..    #",
+      "#########"
+    ],
+    [
+      "#########",
+      "#       #",
+      "# $  ## #",
+      "#      ##",
+      "#       #",
+      "#  $  ..#",
+      "# #@$  .#",
+      "#########"
+    ],
+    [
+      "#########",
+      "#   ##  #",
+      "#  ##@$ #",
+      "#$   $  #",
+      "#       #",
+      "# ..    #",
+      "#.      #",
+      "#########"
+    ],
+    [
+      "#########",
+      "#     ..#",
+      "###   . #",
+      "#    $  #",
+      "##  #@  #",
+      "# $    $#",
+      "#       #",
+      "#########"
+    ],
+    [
+      "#########",
+      "#     . #",
+      "#     ..#",
+      "# $   # #",
+      "##@$    #",
+      "# #   $ #",
+      "#       #",
+      "#########"
+    ],
+    [
+      "#########",
+      "# @   . #",
+      "# $  #..#",
+      "#    $  #",
+      "#   #   #",
+      "# $     #",
+      "##      #",
+      "#########"
+    ],
+    [
+      "#########",
+      "#       #",
+      "#     $@#",
+      "#$   ## #",
+      "# ##    #",
+      "# .   $ #",
+      "#..     #",
+      "#########"
+    ],
+    [
+      "#########",
+      "#      ##",
+      "#$    $ #",
+      "#   ##  #",
+      "#     $ #",
+      "# ..  @ #",
+      "#.      #",
+      "#########"
+    ],
+    [
+      "#########",
+      "#..   $@#",
+      "#  .  # #",
+      "#       #",
+      "#      ##",
+      "# $ ##$ #",
+      "#       #",
+      "#########"
+    ],
+    [
+      "#########",
+      "# #.    #",
+      "#. .    #",
+      "# ##  $ #",
+      "#     ###",
+      "# $   $@#",
+      "#       #",
+      "#########"
+    ],
+    [
+      "#########",
+      "##      #",
+      "#       #",
+      "#  $#   #",
+      "# #@    #",
+      "# $ $  .#",
+      "#     ..#",
+      "#########"
+    ],
+    [
+      "#########",
+      "# ..  @ #",
+      "#.    $ #",
+      "# #     #",
+      "# #     #",
+      "#$##  $ #",
+      "#       #",
+      "#########"
+    ],
+    [
+      "#########",
+      "#       #",
+      "#    $$ #",
+      "#@     ##",
+      "#$      #",
+      "# .  #  #",
+      "#. . #  #",
+      "#########"
+    ],
+    [
+      "#########",
+      "#       #",
+      "#@$ $ $ #",
+      "#       #",
+      "# #  ## #",
+      "# ..    #",
+      "#.#     #",
+      "#########"
+    ],
+    [
+      "#########",
+      "#       #",
+      "##    $ #",
+      "#@$     #",
+      "###     #",
+      "# $   . #",
+      "#   # ..#",
+      "#########"
+    ],
+    [
+      "#########",
+      "# ##  @ #",
+      "#    $$ #",
+      "# $##   #",
+      "#       #",
+      "# .     #",
+      "# ..   ##",
+      "#########"
+    ],
+    [
+      "#########",
+      "# ##  ..#",
+      "#     . #",
+      "#  $@   #",
+      "# #     #",
+      "# $  # $#",
+      "#       #",
+      "#########"
+    ],
+    [
+      "#########",
+      "#       #",
+      "#@$   $ #",
+      "#   # $ #",
+      "#       #",
+      "# ..  # #",
+      "#.  #   #",
+      "#########"
+    ],
+    [
+      "#########",
+      "#      .#",
+      "#     ..#",
+      "##$@$   #",
+      "#       #",
+      "###$##  #",
+      "#       #",
+      "#########"
+    ],
+    [
+      "#########",
+      "#       #",
+      "# $##   #",
+      "#       #",
+      "# #    ##",
+      "# $$  . #",
+      "#  @  ..#",
+      "#########"
+    ],
+    // 61 - 80
+    [
+      "##########",
+      "#        #",
+      "# $$##   #",
+      "#      $##",
+      "# $    @ #",
+      "#        #",
+      "# .. #   #",
+      "#. .     #",
+      "##########"
+    ],
+    [
+      "##########",
+      "#   #    #",
+      "##    $  #",
+      "#    $  ##",
+      "#$       #",
+      "#        #",
+      "# ..   $ #",
+      "#. .   @ #",
+      "##########"
+    ],
+    [
+      "##########",
+      "#. .   ###",
+      "#. .  @  #",
+      "# $## $  #",
+      "#      $ #",
+      "###      #",
+      "#      $ #",
+      "#        #",
+      "##########"
+    ],
+    [
+      "##########",
+      "#...     #",
+      "#.       #",
+      "#      # #",
+      "#   $$ $ #",
+      "# $ @  # #",
+      "#   ##   #",
+      "#        #",
+      "##########"
+    ],
+    [
+      "##########",
+      "# # $  *+#",
+      "#      ..#",
+      "#  ## #  #",
+      "#        #",
+      "# $      #",
+      "# $      #",
+      "#        #",
+      "##########"
+    ],
+    [
+      "##########",
+      "#  .     #",
+      "#...     #",
+      "#        #",
+      "#      $ #",
+      "#@$  #   #",
+      "# $  #$# #",
+      "#        #",
+      "##########"
+    ],
+    [
+      "##########",
+      "#        #",
+      "# $      #",
+      "#    ##  #",
+      "# ##     #",
+      "#  #     #",
+      "# $$ $ ..#",
+      "#    @ ..#",
+      "##########"
+    ],
+    [
+      "##########",
+      "# ..     #",
+      "#. .     #",
+      "#        #",
+      "# $      #",
+      "#    #  ##",
+      "# $@$  $ #",
+      "##       #",
+      "##########"
+    ],
+    [
+      "##########",
+      "#        #",
+      "# $ ## $ #",
+      "#        #",
+      "#    # $ #",
+      "# $      #",
+      "# @    ..#",
+      "##     ..#",
+      "##########"
+    ],
+    [
+      "##########",
+      "# #      #",
+      "# $    $ #",
+      "# $ $    #",
+      "#   @    #",
+      "#   #    #",
+      "#. .  #  #",
+      "# ..     #",
+      "##########"
+    ],
+    [
+      "##########",
+      "#       ##",
+      "#      $ #",
+      "#        #",
+      "#   $# $ #",
+      "# # @    #",
+      "# ..   $ #",
+      "#..      #",
+      "##########"
+    ],
+    [
+      "##########",
+      "#...     #",
+      "# . #    #",
+      "#    @$  #",
+      "#    # $ #",
+      "#$       #",
+      "#   $  ###",
+      "#        #",
+      "##########"
+    ],
+    [
+      "##########",
+      "#      @ #",
+      "#  $   $ #",
+      "#  ##    #",
+      "#      $ #",
+      "#    #   #",
+      "#..      #",
+      "#.$.     #",
+      "##########"
+    ],
+    [
+      "##########",
+      "#       ##",
+      "#    $ $ #",
+      "#        #",
+      "#  $@  $ #",
+      "#        #",
+      "# ..    ##",
+      "# .. #   #",
+      "##########"
+    ],
+    [
+      "##########",
+      "# ..     #",
+      "#. .     #",
+      "#     $  #",
+      "#    #@$ #",
+      "# $  ##  #",
+      "#      $ #",
+      "#      # #",
+      "##########"
+    ],
+    [
+      "##########",
+      "#       ##",
+      "#    ##$ #",
+      "#   $    #",
+      "#   @  $ #",
+      "#   #    #",
+      "# ..   $ #",
+      "# ..     #",
+      "##########"
+    ],
+    [
+      "##########",
+      "#  .   ###",
+      "#...     #",
+      "#      $ #",
+      "# @      #",
+      "# $#   ###",
+      "#    $ $ #",
+      "#        #",
+      "##########"
+    ],
+    [
+      "##########",
+      "#...     #",
+      "###. @$  #",
+      "#        #",
+      "#  ## $$ #",
+      "#        #",
+      "#     #$ #",
+      "#        #",
+      "##########"
+    ],
+    [
+      "##########",
+      "#        #",
+      "# $      #",
+      "##       #",
+      "# $@     #",
+      "#  $     #",
+      "#     #..#",
+      "#   # $..#",
+      "##########"
+    ],
+    [
+      "##########",
+      "#. .     #",
+      "# ..     #",
+      "#        #",
+      "#     $$ #",
+      "#  $@    #",
+      "#      $ #",
+      "####     #",
+      "##########"
+    ],
+    // 81 - 100
+    [
+      "###########",
+      "#         #",
+      "#@$  ## $ #",
+      "#  $      #",
+      "#         #",
+      "#      ## #",
+      "##      $ #",
+      "#...      #",
+      "#.$.#     #",
+      "###########"
+    ],
+    [
+      "###########",
+      "###       #",
+      "#@$    $  #",
+      "#$        #",
+      "# #       #",
+      "#   #     #",
+      "#   $  ## #",
+      "# ..    $ #",
+      "#...      #",
+      "###########"
+    ],
+    [
+      "###########",
+      "#         #",
+      "# ##  $ $ #",
+      "#         #",
+      "#   # $@  #",
+      "# $#  ##  #",
+      "#         #",
+      "#...      #",
+      "#.$.      #",
+      "###########"
+    ],
+    [
+      "###########",
+      "##        #",
+      "#    $  $ #",
+      "#         #",
+      "#       $ #",
+      "#         #",
+      "#  ##     #",
+      "##.* #  $ #",
+      "#...    @ #",
+      "###########"
+    ],
+    [
+      "###########",
+      "#..       #",
+      "#...$ ##  #",
+      "#       $ #",
+      "#  ##     #",
+      "#      ## #",
+      "#    ##   #",
+      "# @$  $ $ #",
+      "#         #",
+      "###########"
+    ],
+    [
+      "###########",
+      "#   ##    #",
+      "#   $@$ $ #",
+      "#   ##    #",
+      "#  $#     #",
+      "#    $    #",
+      "#         #",
+      "#...   #  #",
+      "# ..      #",
+      "###########"
+    ],
+    [
+      "###########",
+      "#         #",
+      "#$  $ $ ###",
+      "#       $@#",
+      "#        ##",
+      "#        ##",
+      "#         #",
+      "#..#      #",
+      "#..*      #",
+      "###########"
+    ],
+    [
+      "###########",
+      "#...      #",
+      "#. .      #",
+      "#        ##",
+      "#       $@#",
+      "##$ $     #",
+      "#  #    # #",
+      "# $     $ #",
+      "#         #",
+      "###########"
+    ],
+    [
+      "###########",
+      "# ..      #",
+      "#... ##   #",
+      "#     #   #",
+      "# @$   $  #",
+      "#       $ #",
+      "#      #  #",
+      "# $##   $ #",
+      "#         #",
+      "###########"
+    ],
+    [
+      "###########",
+      "#    #    #",
+      "##$$ #    #",
+      "#      $  #",
+      "# $    @$ #",
+      "#         #",
+      "#         #",
+      "#. .      #",
+      "#...#     #",
+      "###########"
+    ],
+    [
+      "###########",
+      "#      #  #",
+      "#    $ ## #",
+      "#     $   #",
+      "#     @$  #",
+      "#         #",
+      "# $  ## # #",
+      "#..     $ #",
+      "#...      #",
+      "###########"
+    ],
+    [
+      "###########",
+      "#         #",
+      "#   $ $ # #",
+      "# $##     #",
+      "# @    ## #",
+      "#      $  #",
+      "#       $ #",
+      "#. .   #  #",
+      "#...      #",
+      "###########"
+    ],
+    [
+      "###########",
+      "#. .      #",
+      "#...    $ #",
+      "#         #",
+      "#    #  $ #",
+      "#         #",
+      "# $   $## #",
+      "##     $@ #",
+      "#     ##  #",
+      "###########"
+    ],
+    [
+      "###########",
+      "#   #  ## #",
+      "# $ #@ $  #",
+      "#    $  $ #",
+      "#         #",
+      "#         #",
+      "#         #",
+      "#...      #",
+      "#..  $ #  #",
+      "###########"
+    ],
+    [
+      "###########",
+      "###       #",
+      "#     @$  #",
+      "# $    $  #",
+      "#         #",
+      "# $ #   $ #",
+      "#         #",
+      "#.#.      #",
+      "#...    ###",
+      "###########"
+    ],
+    [
+      "###########",
+      "###     ###",
+      "#   @$  $ #",
+      "#      #  #",
+      "#     $ $ #",
+      "#         #",
+      "#         #",
+      "#...  #   #",
+      "#.$.      #",
+      "###########"
+    ],
+    [
+      "###########",
+      "# #       #",
+      "#       $ #",
+      "#    $@   #",
+      "#   #   $ #",
+      "###     # #",
+      "#         #",
+      "#...    $ #",
+      "#..   $   #",
+      "###########"
+    ],
+    [
+      "###########",
+      "#     ##  #",
+      "#     $@$ #",
+      "#      $  #",
+      "#   ##$   #",
+      "#       ###",
+      "# #       #",
+      "#...      #",
+      "#.$.      #",
+      "###########"
+    ],
+    [
+      "###########",
+      "#...      #",
+      "# ..      #",
+      "#       @ #",
+      "#$     $$ #",
+      "# #       #",
+      "# ##      #",
+      "#     $ $ #",
+      "####      #",
+      "###########"
+    ],
+    [
+      "###########",
+      "#...      #",
+      "# ..      #",
+      "#         #",
+      "#   $## $@#",
+      "#     $ # #",
+      "# ##      #",
+      "#     $ $ #",
+      "#   #     #",
+      "###########"
     ]
   ];
 
@@ -260,6 +1151,33 @@
   var done = false;
   var levelIndex = 0;
   var cellEls = [];
+
+  /* ---------- 本地进度（只存本机，不上传） ---------- */
+  var STORE_DONE = 'xcdym.sokoban.done';
+  var STORE_CUR = 'xcdym.sokoban.cur';
+  var doneMap = {};
+  try {
+    var rawDone = localStorage.getItem(STORE_DONE);
+    if (rawDone) JSON.parse(rawDone).forEach(function(i){ doneMap[i] = 1; });
+  } catch(e){}
+
+  function saveDone(){
+    try {
+      var arr = [];
+      for (var k in doneMap) if (doneMap[k]) arr.push(Number(k));
+      localStorage.setItem(STORE_DONE, JSON.stringify(arr));
+    } catch(e){}
+  }
+  function saveCur(i){
+    try { localStorage.setItem(STORE_CUR, String(i)); } catch(e){}
+  }
+  function readCur(){
+    try {
+      var v = parseInt(localStorage.getItem(STORE_CUR), 10);
+      if (!isNaN(v) && v >= 0 && v < LEVELS.length) return v;
+    } catch(e){}
+    return 0;
+  }
 
   function key(r, c){ return r + ',' + c; }
 
@@ -292,6 +1210,7 @@
     updateHud();
     boardEl.classList.remove('done');
     hideOverlay();
+    saveCur(idx);
   }
 
   function buildDom(){
@@ -405,6 +1324,10 @@
     if (ok){
       done = true;
       boardEl.classList.add('done');
+      if (!doneMap[levelIndex]){
+        doneMap[levelIndex] = 1;
+        saveDone();
+      }
       showOverlay();
     }
   }
@@ -448,6 +1371,7 @@
     W: [-1, 0], S: [1, 0], A: [0, -1], D: [0, 1]
   };
   document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape'){ closePick(); return; }
     if (done && (e.key === ' ' || e.key === 'Enter')){ e.preventDefault(); next(); return; }
     if (DIRS[e.key]){
       e.preventDefault();
@@ -471,6 +1395,59 @@
   document.getElementById('undo').addEventListener('click', undo);
   document.getElementById('restart').addEventListener('click', function(){ load(levelIndex); });
 
+  /* ---------- 关卡跳转 / 选关面板 ---------- */
+  var pickEl = document.getElementById('pick');
+  var pickGrid = document.getElementById('pickGrid');
+  var doneCountEl = document.getElementById('doneCount');
+
+  function go(delta){
+    var i = levelIndex + delta;
+    if (i < 0) i = 0;
+    if (i > LEVELS.length - 1) i = LEVELS.length - 1;
+    if (i !== levelIndex) load(i);
+  }
+
+  function countDone(){
+    var n = 0;
+    for (var k in doneMap) if (doneMap[k]) n++;
+    return n;
+  }
+
+  function renderPick(){
+    pickGrid.innerHTML = '';
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < LEVELS.length; i++){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = i + 1;
+      b.setAttribute('data-i', i);
+      var cls = [];
+      if (doneMap[i]) cls.push('done');
+      if (i === levelIndex) cls.push('cur');
+      if (cls.length) b.className = cls.join(' ');
+      frag.appendChild(b);
+    }
+    pickGrid.appendChild(frag);
+    doneCountEl.textContent = countDone();
+  }
+
+  function openPick(){ renderPick(); pickEl.classList.add('show'); }
+  function closePick(){ pickEl.classList.remove('show'); }
+
+  document.getElementById('lvChip').addEventListener('click', openPick);
+  document.getElementById('pickClose').addEventListener('click', closePick);
+  pickEl.addEventListener('click', function(e){ if (e.target === pickEl) closePick(); });
+  pickGrid.addEventListener('click', function(e){
+    var t = e.target;
+    if (t.tagName !== 'BUTTON') return;
+    var i = parseInt(t.getAttribute('data-i'), 10);
+    if (isNaN(i)) return;
+    closePick();
+    load(i);
+  });
+  document.getElementById('prev').addEventListener('click', function(){ go(-1); });
+  document.getElementById('next').addEventListener('click', function(){ go(1); });
+
   // 触屏滑动
   var sx = 0, sy = 0, tracking = false;
   boardEl.addEventListener('touchstart', function(e){
@@ -487,7 +1464,7 @@
     else move(dy > 0 ? 1 : -1, 0);
   }, { passive: true });
 
-  load(0);
+  load(readCur());
 })();
 </script>
 </body>

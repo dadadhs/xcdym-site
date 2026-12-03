@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>五子棋 · xcdym</title>
-<meta name="description" content="15 路棋盘，两人轮流落子，先连成五子获胜。支持悔棋，手机可玩。">
+<meta name="description" content="15 路五子棋，可选择人机对战或双人对战。支持悔棋，手机可玩。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚫</text></svg>">
 <link rel="stylesheet" href="style.css">
 <style>
@@ -17,6 +17,8 @@
     box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);
   }
   .hud .btn{padding:9px 14px}
+  .gk-actions{display:flex;gap:10px;justify-content:center}
+  .gk-actions .btn{padding:10px 22px;font-size:13.5px}
   .result{
     display:none;align-items:center;justify-content:center;gap:14px;
     width:min(88vw,460px);padding:12px 16px;
@@ -26,6 +28,9 @@
   .result b{font-size:16px;color:var(--accent-soft);letter-spacing:.02em}
   .result span{font-size:13px;color:var(--muted)}
   @media (max-width:430px){
+    .hud{gap:7px}
+    .hud .chip{min-width:74px;padding:8px 10px}
+    .hud .btn{padding:8px 11px;font-size:12.5px}
     .result{flex-wrap:wrap;gap:10px;padding:12px}
     .result span{width:100%;text-align:center}
   }
@@ -38,10 +43,9 @@
 
 <main class="wrap">
   <div class="hud">
-    <div class="chip"><b id="turn">黑棋</b><span id="turnLabel">该谁下</span></div>
+    <div class="chip"><b id="turn">你</b><span id="turnLabel">该你下</span></div>
     <div class="chip"><b id="moves">0</b><span>手数</span></div>
-    <button class="btn ghost" id="undo">悔棋</button>
-    <button class="btn" id="restart">重新开始</button>
+    <button class="btn ghost" id="mode">人机对战</button>
   </div>
 
   <div class="board goban">
@@ -54,7 +58,12 @@
     <button class="btn" id="resBtn">再来一局</button>
   </div>
 
-  <p class="hint" id="hint">点棋盘交叉点落子，两人轮流下<br>横、竖、斜任意方向先连成五子获胜</p>
+  <div class="gk-actions">
+    <button class="btn" id="undo">悔棋</button>
+    <button class="btn ghost" id="restart">重新开始</button>
+  </div>
+
+  <p class="hint" id="hint">点棋盘交叉点落子，你执黑先行<br>横、竖、斜任意方向先连成五子获胜</p>
 </main>
 
 <footer class="foot">© 2026 xcdym.com</footer>
@@ -72,18 +81,29 @@
   var resTitle = document.getElementById('resTitle');
   var resText = document.getElementById('resText');
   var resBtn = document.getElementById('resBtn');
+  var modeBtn = document.getElementById('mode');
 
-  var HINT = hintEl.innerHTML;
-  var board, turn, history, over, winCells;
+  var HUMAN = 1, AI = 2;          // 黑：人；白：AI
+  var MODE = 'ai';                // 'ai' | 'pvp'
+  var board, turn, history, over, winCells, busy = false, aiTimer = null;
+
+  var DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
+
+  function hintText(){
+    if (MODE === 'ai') return '点棋盘交叉点落子，你执黑先行，电脑执白<br>横、竖、斜任意方向先连成五子获胜';
+    return '点棋盘交叉点落子，两人轮流下<br>横、竖、斜任意方向先连成五子获胜';
+  }
 
   function fresh(){
+    if (aiTimer){ clearTimeout(aiTimer); aiTimer = null; }
+    busy = false;
     board = [];
     for (var r = 0; r < N; r++){
       var row = [];
       for (var c = 0; c < N; c++) row.push(0);
       board.push(row);
     }
-    turn = 1;              // 1 黑，2 白
+    turn = HUMAN;
     history = [];
     over = false;
     winCells = [];
@@ -93,10 +113,18 @@
   }
 
   function syncHud(){
-    turnEl.textContent = over ? '终局' : (turn === 1 ? '黑棋' : '白棋');
-    turnLabel.textContent = over ? '结果' : '该谁下';
+    if (over){
+      turnEl.textContent = '终局';
+      turnLabel.textContent = '结果';
+    } else if (MODE === 'ai'){
+      turnEl.textContent = turn === HUMAN ? '你' : 'AI';
+      turnLabel.textContent = turn === HUMAN ? '该你下' : '思考中';
+    } else {
+      turnEl.textContent = turn === 1 ? '黑棋' : '白棋';
+      turnLabel.textContent = '该谁下';
+    }
     movesEl.textContent = history.length;
-    hintEl.innerHTML = over ? '点「再来一局」重新开始，或「悔棋」收回最后一手' : HINT;
+    hintEl.innerHTML = over ? '点「再来一局」重新开始，或「悔棋」收回最后一手' : hintText();
   }
 
   // 棋盘几何：按 CSS 宽度换算，任何屏幕比例都一致
@@ -197,9 +225,8 @@
 
   // 经过 (r,c) 的同色连子，取四方向中连成五子的那条
   function lineThrough(r, c, who){
-    var dirs = [[0,1],[1,0],[1,1],[1,-1]];
-    for (var d = 0; d < dirs.length; d++){
-      var dr = dirs[d][0], dc = dirs[d][1];
+    for (var d = 0; d < DIRS.length; d++){
+      var dr = DIRS[d][0], dc = DIRS[d][1];
       var cells = [{r:r, c:c}];
       var i, rr, cc;
       for (i = 1; i < N; i++){
@@ -217,18 +244,19 @@
     return null;
   }
 
-  function place(r, c){
-    if (over || board[r][c]) return;
-    board[r][c] = turn;
-    history.push({r:r, c:c, who:turn});
+  function step(r, c){
+    var who = turn;
+    board[r][c] = who;
+    history.push({r:r, c:c, who:who});
 
-    var line = lineThrough(r, c, turn);
+    var line = lineThrough(r, c, who);
     if (line){
       over = true;
       winCells = line;
       draw();
       syncHud();
-      showResult(turn === 1 ? '黑棋胜' : '白棋胜', '连成五子，共 ' + history.length + ' 手');
+      showResult(who === HUMAN ? (MODE === 'ai' ? '你赢了' : '黑棋胜') : (MODE === 'ai' ? 'AI 获胜' : '白棋胜'),
+                 '连成五子，共 ' + history.length + ' 手');
       return;
     }
 
@@ -240,19 +268,122 @@
       return;
     }
 
-    turn = turn === 1 ? 2 : 1;
+    turn = 3 - who;
     draw();
     syncHud();
+
+    if (!over && MODE === 'ai' && turn === AI) scheduleAI();
   }
 
+  /* ---------- 电脑棋手 ---------- */
+  // 棋型表：1 自己、0 空、2 对手或棋盘外
+  var PATTERNS = [
+    [/11111/, 1000000],
+    [/011110/, 120000],                                              // 活四
+    [/011112|211110|11011|10111|11101/, 18000],                      // 冲四
+    [/011100|001110|011010|010110/, 9000],                           // 活三
+    [/001112|211100|011012|210110|010112|211010|11001|10011|10101/, 2200], // 眠三
+    [/001100|011000|000110|001010|010100/, 900],                     // 活二
+    [/000112|211000|001012|210100|010012|210010|10001/, 140],        // 眠二
+    [/00100|01000|00010/, 45]
+  ];
+
+  function lineStr(r, c, dr, dc, me){
+    var s = '';
+    for (var k = -4; k <= 4; k++){
+      if (k === 0){ s += '1'; continue; }
+      var rr = r + dr * k, cc = c + dc * k;
+      if (rr < 0 || rr >= N || cc < 0 || cc >= N){ s += '2'; continue; }
+      var v = board[rr][cc];
+      s += v === 0 ? '0' : (v === me ? '1' : '2');
+    }
+    return s;
+  }
+
+  // 假设 me 落在 (r,c)，这一点的棋型价值
+  function pointScore(r, c, me){
+    var arr = [];
+    for (var d = 0; d < 4; d++){
+      var s = lineStr(r, c, DIRS[d][0], DIRS[d][1], me);
+      var sc = 0;
+      for (var p = 0; p < PATTERNS.length; p++){
+        if (PATTERNS[p][0].test(s)){ sc = PATTERNS[p][1]; break; }
+      }
+      arr.push(sc);
+    }
+    arr.sort(function(a, b){ return b - a; });
+    return arr[0] + (arr[1] + arr[2] + arr[3]) * 0.35;
+  }
+
+  function wouldWin(r, c, who){
+    board[r][c] = who;
+    var line = lineThrough(r, c, who);
+    board[r][c] = 0;
+    return !!line;
+  }
+
+  function candidates(){
+    var out = [];
+    for (var r = 0; r < N; r++){
+      for (var c = 0; c < N; c++){
+        if (board[r][c]) continue;
+        var near = false;
+        for (var rr = Math.max(0, r - 2); rr <= Math.min(N - 1, r + 2) && !near; rr++){
+          for (var cc = Math.max(0, c - 2); cc <= Math.min(N - 1, c + 2); cc++){
+            if (board[rr][cc]){ near = true; break; }
+          }
+        }
+        if (near) out.push({r:r, c:c});
+      }
+    }
+    if (!out.length) out.push({r:7, c:7});
+    return out;
+  }
+
+  function aiMove(){
+    var cand = candidates(), i;
+    for (i = 0; i < cand.length; i++) if (wouldWin(cand[i].r, cand[i].c, AI)) return cand[i];
+    for (i = 0; i < cand.length; i++) if (wouldWin(cand[i].r, cand[i].c, HUMAN)) return cand[i];
+
+    var best = [], bestScore = -Infinity;
+    for (i = 0; i < cand.length; i++){
+      var p = cand[i];
+      var mine = pointScore(p.r, p.c, AI);
+      var theirs = pointScore(p.r, p.c, HUMAN);
+      var s = mine * 1.15 + theirs + (7 - Math.abs(p.r - 7) - Math.abs(p.c - 7)) * 0.6;
+      if (s > bestScore + 1e-9){ bestScore = s; best = [p]; }
+      else if (Math.abs(s - bestScore) <= 1e-9) best.push(p);
+    }
+    return best[Math.floor(Math.random() * best.length)];
+  }
+
+  function scheduleAI(){
+    busy = true;
+    syncHud();
+    aiTimer = setTimeout(function(){
+      aiTimer = null;
+      busy = false;
+      if (over) return;
+      var mv = aiMove();
+      if (mv) step(mv.r, mv.c);
+      else syncHud();
+    }, 260);
+  }
+
+  /* ---------- 交互 ---------- */
   function undo(){
-    if (!history.length) return;
+    if (!history.length || busy) return;
+    if (aiTimer){ clearTimeout(aiTimer); aiTimer = null; }
     over = false;
     winCells = [];
     hideResult();
-    var m = history.pop();
-    board[m.r][m.c] = 0;
-    turn = m.who;
+    do {
+      var m = history.pop();
+      if (!m) break;
+      board[m.r][m.c] = 0;
+      turn = m.who;
+    } while (MODE === 'ai' && turn !== HUMAN && history.length);
+    if (!history.length) turn = HUMAN;
     draw();
     syncHud();
   }
@@ -268,7 +399,8 @@
   }
 
   canvas.addEventListener('pointerdown', function(e){
-    if (over) return;
+    if (over || busy) return;
+    if (MODE === 'ai' && turn !== HUMAN) return;
     var rect = canvas.getBoundingClientRect();
     var g = geo();
     var x = e.clientX - rect.left;
@@ -279,7 +411,14 @@
     var dx = x - (g.pad + c * g.cell);
     var dy = y - (g.pad + r * g.cell);
     if (Math.sqrt(dx * dx + dy * dy) > g.cell * 0.5) return;   // 离交叉点太远不落子
-    place(r, c);
+    if (board[r][c]) return;
+    step(r, c);
+  });
+
+  modeBtn.addEventListener('click', function(){
+    MODE = MODE === 'ai' ? 'pvp' : 'ai';
+    modeBtn.textContent = MODE === 'ai' ? '人机对战' : '双人对战';
+    fresh();
   });
 
   document.getElementById('undo').addEventListener('click', undo);

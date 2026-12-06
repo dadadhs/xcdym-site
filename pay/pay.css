@@ -1,0 +1,317 @@
+/* ===== 付费取件页：只作用于 body.pay，不影响首页与游戏页 ===== */
+
+body.pay .top .back{
+  font-size:12.5px;color:#7a838f;letter-spacing:.02em;
+}
+body.pay .top .back:hover{color:#2f6fd0}
+
+/* 兜底：页面里所有 [hidden] 必须真的不占位。
+   .qr-wrap img / .qr-ph / .pwrow 都写了 display，会盖掉浏览器默认的 [hidden] 规则 */
+body.pay [hidden]{display:none !important}
+
+.pay-wrap{
+  flex:1;
+  width:100%;
+  max-width:940px;
+  margin:0 auto;
+  padding:44px 20px 64px;
+}
+
+.pay-head{margin:0 0 26px}
+.kicker{
+  margin:0 0 10px;
+  font-family:"SFMono-Regular",Menlo,Consolas,monospace;
+  font-size:10.5px;letter-spacing:.24em;color:#9aa2ad;
+}
+.pay-head h1{
+  margin:0 0 10px;
+  font-size:clamp(23px,3.2vw,30px);
+  font-weight:700;letter-spacing:.02em;line-height:1.3;
+}
+.lede{margin:0;max-width:620px;font-size:13.5px;line-height:1.85;color:#6f7885}
+
+.pay-grid{
+  display:grid;
+  grid-template-columns:1.06fr .94fr;
+  gap:18px;
+  align-items:start;
+}
+/* 左卡不强行拉高：右卡是 sticky 的长卡，左边留白属正常，拉高反而在卡内留洞 */
+.about .tip{margin-top:26px}
+
+.pcard{
+  background:#fff;
+  border:1px solid #e4e7ec;
+  border-radius:4px;
+  padding:26px 24px;
+  box-shadow:0 1px 2px rgba(16,24,40,.04);
+}
+
+/* ---------- 左：说明 ---------- */
+.about h2{
+  margin:0 0 14px;font-size:14.5px;font-weight:600;
+  letter-spacing:.08em;color:#22282f;
+}
+.about h2.h2-gap{margin-top:26px}
+.list{list-style:none;margin:0;padding:0}
+.list li{
+  display:flex;gap:10px;
+  padding:9px 0;font-size:13px;line-height:1.72;color:#3f4753;
+  border-bottom:1px dashed #eef1f5;
+}
+.list li:last-child{border-bottom:0}
+.list li::before{
+  content:"✓";
+  flex:none;width:16px;height:16px;margin-top:3px;
+  display:grid;place-items:center;
+  font-size:10px;line-height:1;color:#2f6fd0;
+  border:1px solid rgba(47,111,208,.35);border-radius:50%;
+}
+
+.spec{
+  display:grid;grid-template-columns:auto 1fr;
+  gap:9px 18px;margin:0;font-size:12.5px;
+}
+.spec dt{color:#949ca7;white-space:nowrap}
+.spec dd{margin:0;color:#3f4753;line-height:1.6}
+
+.tip{
+  margin:22px 0 0;padding:12px 14px;
+  font-size:12px;line-height:1.75;color:#6f7885;
+  background:#f7f8fa;border-left:2px solid #d9dee6;border-radius:0 3px 3px 0;
+}
+
+/* ---------- 右：付款 ---------- */
+.buy{position:sticky;top:84px}
+.price-row{display:flex;align-items:baseline;gap:8px}
+.price{font-size:33px;font-weight:700;letter-spacing:-.02em;color:#1b1f24}
+.per{font-size:12.5px;color:#949ca7}
+.price-note{margin:4px 0 18px;font-size:12px;color:#949ca7}
+
+.qr-wrap{
+  width:100%;max-width:240px;aspect-ratio:1;margin:0 auto 16px;
+  display:grid;place-items:center;overflow:hidden;
+  background:#fff;border:1px solid #e4e7ec;border-radius:4px;
+}
+.qr-wrap img{display:block;width:100%;height:100%;object-fit:contain}
+.qr-wrap img[hidden]{display:none}
+
+/* 主按钮：平台下单（蓝）/ 扫码直付（橙） */
+.pay-cta{
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  width:100%;margin:0 0 9px;padding:13px 16px;
+  font-family:inherit;font-size:14px;font-weight:600;letter-spacing:.03em;
+  color:#fff;background:#2f6fd0;border:0;border-radius:3px;cursor:pointer;
+  transition:background .15s;
+}
+.pay-cta:hover{background:#2a63ba}
+.pay-cta.orange{background:#e0673f}
+.pay-cta.orange:hover{background:#cf5b35}
+.pay-cta svg{flex:none}
+.pay-under{margin:0 0 18px;text-align:center;font-size:11.5px;color:#949ca7}
+
+/* ---------- 收款码弹层 ---------- */
+.modal{
+  position:fixed;inset:0;z-index:60;
+  display:grid;place-items:center;padding:20px;
+}
+.modal-mask{
+  position:absolute;inset:0;
+  background:rgba(16,20,28,.52);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+}
+.modal-box{
+  position:relative;
+  width:min(430px,100%);
+  padding:26px 22px 22px;
+  background:#fff;border-radius:6px;
+  box-shadow:0 24px 60px rgba(16,24,40,.30);
+  animation:pop .22s ease-out;
+}
+@keyframes pop{
+  from{transform:translateY(12px) scale(.97);opacity:0}
+  to{transform:none;opacity:1}
+}
+.modal-x{
+  position:absolute;right:6px;top:6px;
+  width:32px;height:32px;border:0;border-radius:3px;
+  background:transparent;color:#9aa2ad;
+  font-size:20px;line-height:1;cursor:pointer;
+}
+.modal-x:hover{background:#f4f6f9;color:#1b1f24}
+.modal-kicker{
+  margin:0 0 6px;
+  font-family:"SFMono-Regular",Menlo,Consolas,monospace;
+  font-size:10px;letter-spacing:.22em;color:#9aa2ad;
+}
+.modal-box h3{margin:0 0 16px;font-size:17px;font-weight:600;letter-spacing:.01em;color:#1b1f24}
+.modal-box .qr-wrap{margin-bottom:14px}
+/* 双码并排 */
+.qr-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:2px 0 16px}
+.qr-cell{min-width:0}
+.qr-label{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  margin:0 0 8px;font-size:11.5px;color:#5b6472;letter-spacing:.02em;
+}
+.qr-cell .qr-wrap{max-width:none;margin:0}
+.qr-cell .qr-ph{padding:10px;gap:5px}
+.qr-cell .qr-ph svg{width:36px;height:36px}
+.qr-cell .qr-ph span{font-size:11px}
+.qr-cell .qr-ph code{font-size:9px}
+
+.modal-note{
+  margin:0 0 14px;padding:0 4px;text-align:center;
+  font-size:11.5px;line-height:1.8;color:#6f7885;
+  text-wrap:pretty;
+}
+.modal-note a{color:#2f6fd0;border-bottom:1px solid rgba(47,111,208,.3)}
+.modal-ok{
+  display:block;width:100%;padding:11px;
+  font-family:inherit;font-size:13.5px;letter-spacing:.02em;
+  color:#2f6fd0;background:#fff;
+  border:1px solid #cfd6e0;border-radius:3px;cursor:pointer;
+  transition:border-color .15s,background .15s;
+}
+.modal-ok:hover{border-color:#2f6fd0;background:#f5f8fd}
+.qr-ph{
+  display:grid;place-items:center;gap:7px;padding:18px;text-align:center;
+}
+.qr-ph svg{width:54px;height:54px;display:block}
+.qr-ph span{font-size:12.5px;color:#a3aab4}
+.qr-ph code{
+  font-family:"SFMono-Regular",Menlo,Consolas,monospace;
+  font-size:10.5px;color:#c3c8d1;
+}
+
+.pay-methods{display:flex;gap:7px;justify-content:center;margin:0 0 18px}
+.pay-methods span{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 12px;border:1px solid #e4e7ec;border-radius:999px;
+  font-size:11.5px;color:#5b6472;
+}
+.dot{width:6px;height:6px;border-radius:50%;display:block}
+.dot.wx{background:#22a45d}
+.dot.ali{background:#1677ff}
+
+.steps{
+  list-style:none;margin:0;padding:0;
+  counter-reset:s;
+}
+.steps li{
+  counter-increment:s;position:relative;
+  padding-left:29px;margin-bottom:9px;
+  font-size:12.5px;line-height:1.72;color:#5b6472;
+}
+.steps li:last-child{margin-bottom:0}
+.steps li::before{
+  content:counter(s);
+  position:absolute;left:0;top:1px;
+  width:19px;height:19px;border-radius:50%;
+  display:grid;place-items:center;
+  background:#eef1f5;color:#7a838f;
+  font-size:10.5px;font-weight:600;
+}
+.steps a{color:#2f6fd0;border-bottom:1px solid rgba(47,111,208,.3)}
+.steps b{color:#1b1f24}
+
+.divider{height:1px;background:#e4e7ec;margin:20px 0 18px}
+
+.mini{margin:8px 0 0;font-size:11.5px;line-height:1.75;color:#949ca7}
+.mini a{color:#2f6fd0;border-bottom:1px solid rgba(47,111,208,.3)}
+.mini b{font-weight:600;color:#5b6472}
+
+/* 已确认付款 */
+.paid-btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;padding:11px 16px;
+  font-family:inherit;font-size:13.5px;font-weight:600;letter-spacing:.02em;
+  color:#c2552f;background:#fff;
+  border:1px solid rgba(224,103,63,.55);border-radius:3px;cursor:pointer;
+  transition:background .15s,border-color .15s;
+}
+.paid-btn:hover{background:#fdf5f2;border-color:#e0673f}
+
+.ok-line{
+  margin:0 0 12px;font-size:12.5px;color:#2f7d4f;
+  display:flex;align-items:center;gap:7px;
+}
+.ok-line span{
+  width:17px;height:17px;border-radius:50%;flex:none;
+  display:grid;place-items:center;
+  background:rgba(47,125,79,.12);color:#2f7d4f;font-size:10px;
+}
+
+/* 下载清单：一行一个文件，点整行下载 */
+.dl-list{list-style:none;margin:0 0 4px;padding:0;border-top:1px solid #eef1f5}
+.dl-item{border-bottom:1px dashed #eef1f5}
+.dl-row{
+  display:flex;align-items:center;gap:10px;
+  padding:11px 4px;border-radius:3px;
+  transition:background .12s;
+}
+.dl-row:hover{background:#f7f9fd}
+.dl-name{
+  flex:1;min-width:0;
+  font-family:"SFMono-Regular",Menlo,Consolas,monospace;
+  font-size:12px;color:#2b323c;word-break:break-all;line-height:1.45;
+}
+.dl-note{
+  display:block;margin-top:3px;
+  font-family:inherit;font-size:11px;color:#949ca7;letter-spacing:.02em;
+}
+.dl-size{
+  flex:none;font-size:11px;color:#9aa2ad;letter-spacing:.02em;
+}
+.dl-go{flex:none;display:grid;place-items:center;width:18px;color:#2f6fd0}
+
+/* 合并说明 */
+.merge{
+  margin:16px 0 0;padding:13px 15px;
+  background:#f7f8fa;border-left:2px solid #cfd6e0;border-radius:0 3px 3px 0;
+  font-size:12px;line-height:1.8;color:#5b6472;
+}
+.merge b{display:block;margin-bottom:7px;font-size:12px;color:#2b323c;letter-spacing:.02em}
+.merge ol{margin:0;padding-left:17px}
+.merge li{margin-bottom:3px}
+.merge li:last-child{margin-bottom:0}
+.merge code{
+  font-family:"SFMono-Regular",Menlo,Consolas,monospace;
+  font-size:11px;color:#3f4753;
+  background:#fff;border:1px solid #e4e7ec;border-radius:2px;
+  padding:1px 5px;
+}
+.merge-tip{
+  margin:8px 0 0;padding-top:8px;
+  border-top:1px dashed #e4e7ec;
+  font-size:11px;line-height:1.7;color:#9aa2ad;
+}
+
+/* ---------- FAQ ---------- */
+.faq{margin-top:18px}
+.faq h2{margin:0 0 6px;font-size:14.5px;font-weight:600;letter-spacing:.08em;color:#22282f}
+.faq dt{margin-top:16px;font-size:13px;font-weight:600;color:#22282f}
+.faq dd{
+  margin:6px 0 0;font-size:12.5px;line-height:1.85;color:#6f7885;
+  max-width:760px;
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:520px){
+  /* 窄屏弹层尽量占满，双码各自留出足够扫描宽度 */
+  .modal{padding:12px}
+  .modal-box{width:100%;padding:24px 16px 18px}
+  .qr-pair{gap:12px}
+  .qr-cell .qr-ph{padding:8px}
+  .qr-cell .qr-ph code{font-size:8.5px}
+}
+
+@media (max-width:760px){
+  .pay-wrap{padding:32px 16px 52px}
+  .pay-grid{grid-template-columns:1fr;gap:16px}
+  .buy{position:static;order:-1}
+  .pcard{padding:22px 18px}
+  .qr-wrap{max-width:200px}
+  .price{font-size:29px}
+  .pay-head{margin-bottom:20px}
+  .lede{font-size:13px}
+}

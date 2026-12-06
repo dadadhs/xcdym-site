@@ -18,3 +18,13 @@
   Cache-Control: public, max-age=300
 /face/vendor/wasm/*.wasm
   Content-Type: application/wasm
+
+# 付费取件：页面与脚本短缓存，压缩包不进 CDN、不收录、强制下载
+/pay/pay.css
+  Cache-Control: public, max-age=300
+/pay/pay.js
+  Cache-Control: public, max-age=300
+/pay/dl/*
+  Cache-Control: private, no-store, max-age=0
+  X-Robots-Tag: noindex, nofollow
+  Content-Disposition: attachment

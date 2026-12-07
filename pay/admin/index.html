@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>收款后台 · xcdym</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f6f7f8">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔑</text></svg>">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body class="light pay">
+
+<header class="top">
+  <a class="logo" href="../../">xcdym<span>.com</span></a>
+  <a class="back" href="../">← 付费页</a>
+</header>
+
+<main class="adm-wrap">
+
+  <!-- 登录 -->
+  <section class="adm-card" id="loginCard">
+    <h1>收款后台</h1>
+    <p class="adm-sub">输入后台密码。密码只存在你这次打开的标签页里，关掉就没了。</p>
+    <form id="loginForm" autocomplete="off">
+      <input class="adm-input" id="pass" type="password" placeholder="后台密码" autocomplete="current-password" required>
+      <button class="adm-btn" type="submit">进入</button>
+    </form>
+    <p class="adm-msg" id="loginMsg"></p>
+  </section>
+
+  <!-- 主界面 -->
+  <div id="panel" hidden>
+
+    <div class="adm-bar">
+      <div class="adm-tabs" role="tablist">
+        <button class="adm-tab on" data-tab="pending" type="button">待确认 <b id="cntPending">0</b></button>
+        <button class="adm-tab" data-tab="paid" type="button">已确认</button>
+        <button class="adm-tab" data-tab="all" type="button">全部</button>
+      </div>
+      <button class="adm-mini" id="refresh" type="button">刷新</button>
+    </div>
+
+    <p class="adm-hint" id="hint">每 10 秒自动刷新。收到到账通知后，看下单时间对不对得上，点「已收款 · 放行」。</p>
+
+    <ul class="adm-list" id="orderList"></ul>
+    <p class="adm-empty" id="empty" hidden>这里还没有订单。</p>
+
+    <section class="adm-card adm-file">
+      <h2>资源包</h2>
+      <p class="adm-sub" id="fileNow">读取中…</p>
+      <form id="upForm" class="adm-up">
+        <input type="file" id="upFile" accept=".zip" required>
+        <input class="adm-input" id="upName" type="text" placeholder="下载时显示的名字，如 无线积分lovart.zip">
+        <button class="adm-btn" type="submit">上传 / 替换</button>
+      </form>
+      <p class="adm-msg" id="upMsg"></p>
+      <p class="adm-note">上传后文件存在 KV 里，站点目录不再放 zip，所以直接猜路径也下不到。</p>
+    </section>
+
+    <p class="adm-foot"><button class="adm-mini" id="logout" type="button">退出登录</button></p>
+  </div>
+
+</main>
+
+<script src="admin.js"></script>
+</body>
+</html>

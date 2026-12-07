@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AI 漫剧制作 · 资源包 | xcdym</title>
-<meta name="description" content="AI 漫剧制作资源包：Brave 浏览器、毕方窗口多开、可用邮箱取件表与教学清单，打成压缩包。扫码付款后回到本页直接下载。">
+<meta name="description" content="AI 漫剧制作资源包：Brave 浏览器、毕方窗口多开、可用邮箱取件表与教学清单，打成压缩包。扫码付款后自动取件。">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#f6f7f8">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎐</text></svg>">
@@ -23,7 +23,7 @@
   <div class="pay-head">
     <p class="kicker">DIGITAL DOWNLOAD · 一次买断</p>
     <h1>AI 漫剧制作</h1>
-    <p class="lede">一套能直接开工的实操包——浏览器、窗口多开、能用的邮箱、教学清单，已经全部打好包。扫码付款，回到本页点一下就能下载，不用注册、不用等发货。</p>
+    <p class="lede">一套能直接开工的实操包——浏览器、窗口多开、能用的邮箱、教学清单，已经全部打好包。扫码付 ¥29.90，点一下「付好了」，页面立刻给出下载。</p>
   </div>
 
   <div class="pay-grid">
@@ -45,7 +45,7 @@
         <dt>文件大小</dt><dd>约 1.1 MB</dd>
         <dt>适用系统</dt><dd>Windows 10 / 11</dd>
         <dt>授权</dt><dd>个人使用，请勿转发</dd>
-        <dt>获取方式</dt><dd>扫码付款后回到本页，点「我已付款」直接下载</dd>
+        <dt>获取方式</dt><dd>扫码付款后点「付好了」，回到本页即可下载</dd>
       </dl>
 
       <p class="tip">包里只有 Brave 是安装包，其余都是 txt；毕方的安装包在外链里，1 MB 的包秒下，不用等。</p>
@@ -54,49 +54,58 @@
     <!-- 右：付款与取件 -->
     <aside class="pcard buy">
       <div class="price-row">
-        <span class="price">¥ 9.90</span>
+        <span class="price">¥ 29.90</span>
         <span class="per">/ 一套</span>
       </div>
       <p class="price-note">一次付清，无订阅、无续费。</p>
 
-      <!-- 平台代收（填了 platformUrl 才显示） -->
-      <a class="pay-cta" id="buyBtn" href="#" rel="noopener" hidden>
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M4 7h13l2 11H6L4 7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
-          <path d="M9 7a3 3 0 0 1 6 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-        </svg>
-        <span id="buyLabel">去平台购买</span>
-      </a>
+      <!-- 未下单 -->
+      <div id="startPanel">
+        <button class="pay-cta orange" id="openQr" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1.2" stroke="currentColor" stroke-width="1.8"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.2" stroke="currentColor" stroke-width="1.8"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.2" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span id="qrLabel">扫码付款 ¥29.90</span>
+        </button>
+        <p class="pay-under" id="payUnder">微信 / 支付宝 均可 · 点开就是收款码</p>
 
-      <!-- 扫码直付 -->
-      <button class="pay-cta orange" id="openQr" type="button">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <rect x="3" y="3" width="7" height="7" rx="1.2" stroke="currentColor" stroke-width="1.8"/>
-          <rect x="14" y="3" width="7" height="7" rx="1.2" stroke="currentColor" stroke-width="1.8"/>
-          <rect x="3" y="14" width="7" height="7" rx="1.2" stroke="currentColor" stroke-width="1.8"/>
-          <path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-        </svg>
-        <span id="qrLabel">扫码付款 ¥9.90</span>
-      </button>
-      <p class="pay-under" id="payUnder">微信 / 支付宝 均可 · 点开显示收款码</p>
-
-      <ol class="steps">
-        <li>扫微信或支付宝的码，付 <b>¥9.90</b></li>
-        <li>付完回到本页，点「我已付款」</li>
-        <li>下载压缩包，解压后先装 Brave</li>
-      </ol>
-
-      <div class="divider"></div>
-
-      <!-- 未确认付款 -->
-      <div id="gatePanel" hidden>
-        <button class="paid-btn" id="paidBtn" type="button">已经付过了，直接下载 →</button>
-        <p class="mini">本机记住 <b id="keepDays">7</b> 天，下次进来不用再点。</p>
+        <ol class="steps">
+          <li>点上面的按钮，扫码付 <b>¥29.90</b></li>
+          <li>付完什么都不用做，页面会自己等</li>
+          <li>点「付好了」，<b>下载按钮立刻出现</b></li>
+        </ol>
       </div>
 
-      <!-- 已确认，给下载 -->
+      <!-- 等待确认 -->
+      <div id="waitPanel" hidden>
+        <div class="wait-head">
+          <span class="wait-dot" aria-hidden="true"></span>
+          <p class="wait-title" id="waitTitle">等你扫码付款</p>
+        </div>
+
+        <ol class="wait-track" id="waitTrack">
+          <li class="done">订单已发起</li>
+          <li class="cur" id="track2">扫码付 ¥29.90</li>
+          <li id="track3">点「付好了」解锁</li>
+        </ol>
+
+        <p class="wait-note" id="waitNote">不用填备注、不用报单号。扫码付完点「付好了」，这个页面就变成下载按钮。</p>
+
+        <div class="wait-acts">
+          <button class="paid-btn" id="reopenQr" type="button">打开收款码</button>
+          <button class="mini-btn" id="giveUp" type="button">这单不用了，重新开始</button>
+        </div>
+
+        <p class="mini" id="pollState">每隔几秒自动检查一次。</p>
+        <p class="wait-help">付了款却没解锁？先刷新一次页面；还不行就把付款记录截图发到 hi@xcdym.com。</p>
+      </div>
+
+      <!-- 已确认 -->
       <div id="unlockedPanel" hidden>
-        <p class="ok-line"><span>&#10003;</span> 文件已就绪，点下面的名字下载</p>
+        <p class="ok-line"><span>&#10003;</span> 可以下载了，点下面的名字</p>
         <ul class="dl-list" id="dlList"></ul>
 
         <div class="merge">
@@ -111,22 +120,24 @@
 
         <p class="mini">链接不要外传。这份资源是单份授权，外传等于把你那份分享出去。</p>
       </div>
+
+      <p class="mini" id="errMsg" hidden></p>
     </aside>
   </div>
 
   <section class="pcard faq">
     <h2>几个常问的</h2>
     <dl>
-      <dt>付完为什么要点一下「我已付款」？</dt>
-      <dd>微信、支付宝的个人收款码不会向网页回报到账，页面自己没法知道钱什么时候到。所以这里做成：付完点一下即放行，不用等人工确认，也不用发截图。走平台下单那条路时，由平台确认到账后交付。</dd>
+      <dt>怎么算付款完成？</dt>
+      <dd>微信、支付宝的个人收款码不会向网站回报「钱到了」，所以付款这一步由你自己确认：扫码付完，回来点一下「付好了 · 关闭」，下载按钮就出现了，不用等、不用填备注、不用报单号。如果点了还是没出现，刷新一次页面即可。</dd>
+      <dt>解锁之后还要做什么？</dt>
+      <dd>不用。下载按钮出来点一下就能存下来，解压即用。关掉页面也不影响，重新打开还是这一单。</dd>
       <dt>毕方的安装包为什么是网盘链接？</dt>
       <dd>那个安装包 41 MB，超过这个站单个文件 25 MB 的上限，硬塞进去要么传不上、要么下载卡住。换成官方网盘地址，整包缩到 1 MB，秒下，还带提取码。</dd>
       <dt>能退款吗？</dt>
-      <dd>文件还没发出去之前可以全额退。已经取件的部分不退——数字内容交付后收不回来，付款前请先看清说明。</dd>
-      <dt>能转发给别人吗？</dt>
-      <dd>不建议。这是单份授权，外传之后我这边没法区分谁在用，也没法给你补发。</dd>
+      <dd>文件还没下出去之前可以全额退。已经取件的部分不退——数字内容交付后收不回来，付款前请先看清说明。</dd>
       <dt>换了电脑、清了浏览器缓存怎么办？</dt>
-      <dd>清掉只是「已确认」这个本机标记，重新点一次「我已付款」就能再下载，不用再付钱。</dd>
+      <dd>订单在本机存着，清了缓存就找不回来了。付款记录还在，把付款截图发给站主，重新给你开一单。</dd>
     </dl>
   </section>
 
@@ -140,46 +151,35 @@
   <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
     <button class="modal-x" id="qrClose" type="button" aria-label="关闭">×</button>
     <p class="modal-kicker">STEP 1 · 扫码付款</p>
-    <h3 id="qrTitle">AI 漫剧制作 · ¥9.90</h3>
+    <h3 id="qrTitle">AI 漫剧制作 · ¥29.90</h3>
 
-    <div class="qr-pair">
-      <div class="qr-cell">
-        <p class="qr-label"><i class="dot wx"></i>微信</p>
-        <div class="qr-wrap">
-          <img class="qr-img" data-name="qr-wx.png" src="qr-wx.png" alt="微信收款码" hidden>
-          <div class="qr-ph" data-ph>
-            <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <rect x="3" y="3" width="13" height="13" rx="1.5" stroke="#c7ccd5" stroke-width="1.8"/>
-              <rect x="32" y="3" width="13" height="13" rx="1.5" stroke="#c7ccd5" stroke-width="1.8"/>
-              <rect x="3" y="32" width="13" height="13" rx="1.5" stroke="#c7ccd5" stroke-width="1.8"/>
-              <path d="M23 6v6M23 20v8M23 34v8M32 23h6M6 23h8M34 34h8M22 23h6v6" stroke="#d7dbe2" stroke-width="1.6" stroke-linecap="round"/>
-            </svg>
-            <span>待上传</span>
-            <code>qr-wx.png</code>
-          </div>
+    <div class="qr-switch" role="tablist" aria-label="选择支付方式">
+      <button class="qr-tab on" type="button" role="tab" aria-selected="true" data-qr="wx">
+        <i class="dot wx"></i>微信支付
+      </button>
+      <button class="qr-tab" type="button" role="tab" aria-selected="false" data-qr="ali">
+        <i class="dot ali"></i>支付宝
+      </button>
+    </div>
+
+    <div class="qr-stage">
+      <div class="qr-wrap" data-qr="wx">
+        <img class="qr-img" data-name="qr-wx.png" src="qr-wx.png" alt="微信收款码，¥29.90">
+        <div class="qr-ph" data-ph hidden>
+          <span>待上传</span><code>qr-wx.png</code>
         </div>
       </div>
 
-      <div class="qr-cell">
-        <p class="qr-label"><i class="dot ali"></i>支付宝</p>
-        <div class="qr-wrap">
-          <img class="qr-img" data-name="qr-ali.png" src="qr-ali.png" alt="支付宝收款码" hidden>
-          <div class="qr-ph" data-ph>
-            <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <rect x="3" y="3" width="13" height="13" rx="1.5" stroke="#c7ccd5" stroke-width="1.8"/>
-              <rect x="32" y="3" width="13" height="13" rx="1.5" stroke="#c7ccd5" stroke-width="1.8"/>
-              <rect x="3" y="32" width="13" height="13" rx="1.5" stroke="#c7ccd5" stroke-width="1.8"/>
-              <path d="M23 6v6M23 20v8M23 34v8M32 23h6M6 23h8M34 34h8M22 23h6v6" stroke="#d7dbe2" stroke-width="1.6" stroke-linecap="round"/>
-            </svg>
-            <span>待上传</span>
-            <code>qr-ali.png</code>
-          </div>
+      <div class="qr-wrap" data-qr="ali" hidden>
+        <img class="qr-img" data-name="qr-ali.png" src="qr-ali.png" alt="支付宝收款码，¥29.90">
+        <div class="qr-ph" data-ph hidden>
+          <span>待上传</span><code>qr-ali.png</code>
         </div>
       </div>
     </div>
 
-    <p class="modal-note">微信、支付宝任选一个扫，付 <b>¥9.90</b>。手机上可以直接长按二维码识别。</p>
-    <button class="modal-ok" id="qrDone" type="button">我已付款 · 下载资源包</button>
+    <p class="modal-note">扫上面的码，付 <b>¥29.90</b>。手机上可以长按二维码识别，也可以切到另一个支付方式。<br>付完<b>不用填备注、不用报单号</b>，点「付好了」就行。</p>
+    <button class="modal-ok" id="qrDone" type="button">付好了 · 关闭</button>
   </div>
 </div>
 

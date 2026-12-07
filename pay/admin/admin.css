@@ -1,0 +1,130 @@
+/* ===== 收款后台：只作用于 /pay/admin/ ===== */
+
+body.pay [hidden]{display:none !important}
+
+.adm-wrap{
+  flex:1;width:100%;max-width:720px;
+  margin:0 auto;padding:36px 18px 72px;
+}
+
+.adm-card{
+  background:#fff;border:1px solid #e4e7ec;border-radius:4px;
+  padding:26px 22px;box-shadow:0 1px 2px rgba(16,24,40,.04);
+}
+.adm-card h1{margin:0 0 8px;font-size:20px;font-weight:700;letter-spacing:.02em}
+.adm-card h2{margin:0 0 8px;font-size:14px;font-weight:600;letter-spacing:.08em;color:#22282f}
+.adm-sub{margin:0 0 18px;font-size:12.5px;line-height:1.75;color:#6f7885}
+
+.adm-input{
+  width:100%;box-sizing:border-box;
+  padding:11px 13px;margin:0 0 10px;
+  font-family:inherit;font-size:14px;color:#1b1f24;
+  background:#fff;border:1px solid #d7dce3;border-radius:3px;
+}
+.adm-input:focus{outline:0;border-color:#2f6fd0;box-shadow:0 0 0 3px rgba(47,111,208,.14)}
+.adm-input::placeholder{color:#c0c6d0}
+
+.adm-btn{
+  width:100%;padding:12px 16px;
+  font-family:inherit;font-size:14px;font-weight:600;letter-spacing:.03em;
+  color:#fff;background:#2f6fd0;border:0;border-radius:3px;cursor:pointer;
+  transition:background .15s;
+}
+.adm-btn:hover{background:#2a63ba}
+.adm-btn:disabled{background:#c9ced6;cursor:default}
+
+.adm-msg{min-height:17px;margin:10px 0 0;font-size:12px;line-height:1.6;color:#c0533a}
+.adm-msg.ok{color:#2f7d4f}
+
+/* ---------- 顶部条 ---------- */
+.adm-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin:22px 0 0;
+}
+.adm-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.adm-tab{
+  padding:7px 13px;
+  font-family:inherit;font-size:12.5px;color:#5b6472;
+  background:#fff;border:1px solid #dfe4ea;border-radius:3px;cursor:pointer;
+}
+.adm-tab b{font-weight:600;color:#949ca7;margin-left:2px}
+.adm-tab.on{
+  color:#1b1f24;border-color:#9fbde8;background:#f2f7ff;
+}
+.adm-tab.on b{color:#2f6fd0}
+
+.adm-mini{
+  padding:7px 13px;
+  font-family:inherit;font-size:12px;color:#4a5260;
+  background:#fff;border:1px solid #d7dce3;border-radius:3px;cursor:pointer;
+}
+.adm-mini:hover{border-color:#b6bfcb;color:#1b1f24}
+
+.adm-hint{margin:12px 0 16px;font-size:11.5px;line-height:1.7;color:#949ca7}
+
+/* ---------- 订单列表 ---------- */
+.adm-list{list-style:none;margin:0;padding:0}
+.adm-item{
+  background:#fff;border:1px solid #e4e7ec;border-radius:4px;
+  padding:15px 16px;margin:0 0 9px;
+  box-shadow:0 1px 2px rgba(16,24,40,.03);
+}
+.adm-item.paid{border-color:#d6e8dc;background:#fbfdfc}
+
+.adm-row1{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.adm-code{
+  font-family:"SFMono-Regular",Menlo,Consolas,monospace;
+  font-size:17px;font-weight:700;letter-spacing:.10em;color:#22282f;
+}
+.adm-amt{font-size:15px;font-weight:600;color:#e0673f}
+.adm-item.paid .adm-amt{color:#2f7d4f}
+
+.adm-row2{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  margin:7px 0 0;font-size:11.5px;color:#949ca7;
+}
+.adm-tag{
+  padding:1px 7px;border-radius:2px;
+  background:#f4f6f9;border:1px solid #e4e7ec;color:#7a838f;font-size:10.5px;
+}
+.adm-tag.ok{background:#eef8f1;border-color:#d6e8dc;color:#2f7d4f}
+
+/* 对账主要靠这个：几分钟前下的单 */
+.adm-ago{color:#5b6472;font-weight:600}
+
+.adm-acts{display:flex;gap:8px;margin:12px 0 0}
+.adm-act{
+  flex:1;padding:9px 10px;
+  font-family:inherit;font-size:12.5px;font-weight:600;
+  border-radius:3px;cursor:pointer;border:1px solid transparent;
+}
+.adm-act.pay{color:#fff;background:#2f7d4f;border-color:#2f7d4f}
+.adm-act.pay:hover{background:#276a43}
+.adm-act.undo{color:#5b6472;background:#fff;border-color:#d7dce3}
+.adm-act.undo:hover{border-color:#b6bfcb;color:#1b1f24}
+
+.adm-empty{
+  margin:22px 0;text-align:center;font-size:12.5px;color:#a3aab4;
+}
+
+/* ---------- 文件 ---------- */
+.adm-file{margin:24px 0 0}
+.adm-up{display:flex;flex-direction:column;gap:8px}
+.adm-up input[type=file]{
+  font-size:12px;color:#5b6472;
+  padding:9px 10px;background:#f8fafc;border:1px dashed #d7dce3;border-radius:3px;
+}
+.adm-note{
+  margin:12px 0 0;padding:10px 12px;
+  font-size:11.5px;line-height:1.75;color:#7a838f;
+  background:#f8fafc;border-left:2px solid #dfe4ea;
+}
+
+.adm-foot{margin:26px 0 0;text-align:center}
+
+@media (max-width:520px){
+  .adm-wrap{padding:26px 14px 56px}
+  .adm-card{padding:20px 16px}
+  .adm-code{font-size:15.5px}
+  .adm-bar{flex-wrap:wrap}
+}
